@@ -3,6 +3,7 @@
 import { ground, UPDRAFTS, HOUSES, LANTERNS, GATE_X, WORLD_END, LAUNCH, LAUNCH2 } from './world.js';
 import { C, U } from './ui.js';
 import { star } from './plane.js';
+import { ART, cover } from './art.js';
 
 const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 const LIGHTS = ['#ff5a4d', '#ffd23f', '#4ddc7a', '#3fc8f0', '#b06bff'];
@@ -20,6 +21,11 @@ export const sy = (cam, y) => cam.H * 0.56 - (y - cam.y) * cam.s;
 
 export function drawSky(cam, t, lit = 0, done = false) {
   const c = U.ctx, { W, H } = cam;
+  if (ART.valley.ok) {               // the painted backdrop drifts slowly as the plane crosses the valley
+    cover(c, ART.valley, W, H, (cam.x + 30) / (WORLD_END + 30), 1.12);
+    rainbow(cam, t, lit, done);
+    return;
+  }
   const g = c.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#060b24'); g.addColorStop(0.55, '#12265a'); g.addColorStop(1, '#274a86');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -44,7 +50,11 @@ export function drawSky(cam, t, lit = 0, done = false) {
   c.fillStyle = '#eef1f7'; c.beginPath(); c.arc(mxx, my, mr, 0, 7); c.fill();
   c.fillStyle = 'rgba(150,165,195,0.45)';
   for (const [a, b, q] of [[-0.3, -0.2, 0.22], [0.25, 0.3, 0.16], [0.35, -0.35, 0.12], [-0.2, 0.4, 0.1]]) { c.beginPath(); c.arc(mxx + a * mr, my + b * mr, q * mr, 0, 7); c.fill(); }
-  // the rainbow: one band for every lantern that is lit
+  rainbow(cam, t, lit, done);
+}
+// the rainbow: one band for every lantern that is lit
+function rainbow(cam, t, lit, done) {
+  const c = U.ctx, { W, H } = cam;
   if (lit > 0) {
     const cx = W * 0.5 - cam.x * 0.4 % 1, cy = H * 0.9, R = Math.max(W, H) * 0.62, bw = Math.max(5, H * 0.014);
     for (let i = 0; i < 7; i++) {
@@ -82,9 +92,11 @@ function pine(c, x, y, h, lights, t, i) {
 
 export function drawWorld(cam, t, st) {
   const c = U.ctx, { W, H, s } = cam;
-  ridge(cam, 0.08, 0.62, 0.2, '#1b2f5e', 1.3);
-  ridge(cam, 0.18, 0.7, 0.14, '#162a52', 4.1);
-  ridge(cam, 0.4, 0.8, 0.07, '#10223f', 7.7);
+  if (!ART.valley.ok) {               // placeholder mountains until the painted backdrop arrives
+    ridge(cam, 0.08, 0.62, 0.2, '#1b2f5e', 1.3);
+    ridge(cam, 0.18, 0.7, 0.14, '#162a52', 4.1);
+    ridge(cam, 0.4, 0.8, 0.07, '#10223f', 7.7);
+  }
   const x0 = cam.x - 4, x1 = cam.x + W / s + 4;
   // warm air: soft rising light so a child can see where the air lifts
   for (const u of UPDRAFTS) {

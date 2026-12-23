@@ -5,6 +5,7 @@ import { drawPlane, sheet, keep, touch } from './plane.js';
 import { U, C, button, panel, text, fit, wrap, icon, topBar, rr, pulse } from './ui.js';
 import { app, go, hub, EXPS, progress, celebrate, newDesign, removeDesign, rollName, askName, CONFIG } from './app.js';
 import { sfx, voice } from './audio.js';
+import { ART, cover } from './art.js';
 
 function backdrop(dim = 0.35) {
   const { W, H, t } = U, cam = view(W, H, 60 + Math.sin(t * 0.05) * 40, 12);
@@ -197,7 +198,8 @@ export const fleet = {
   enter() { FL.page = 0; FL.pick = null; FL.sure = false; FL.leo = leo(); FL.extra = othersFleet(); },
   key(down, code) { if (down && code === 'Escape') (FL.pick ? (FL.pick = null) : go('home')); },
   draw() {
-    const { W, H } = U, c = U.ctx; backdrop(0.6);
+    const { W, H } = U, c = U.ctx;
+    if (ART.hangar.ok) { cover(c, ART.hangar, W, H); c.fillStyle = 'rgba(6,12,34,0.28)'; c.fillRect(0, 0, W, H); } else backdrop(0.6);   // painted hangar when it has arrived
     topBar('OUR FLEET', () => go('home'));
     button({ x: W - 64, y: 6, w: 56, h: 56, icon: 'door', fn: hub });
     // the shared collectibles shelf
