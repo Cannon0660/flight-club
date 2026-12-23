@@ -100,6 +100,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
   .frame{min-height:110px}
 }
 html{overflow-y:auto}
+/* The password card is at the top, so the phone keyboard never covers it. */
+.ask{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:8px max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:rgba(4,11,28,.84)}
+.ask[hidden]{display:none}
+.ask-card{width:100%;max-width:560px;padding:10px 14px;border-radius:22px;border:3px solid #ffd27a;background:#0b1c3d;text-align:center}
+.ask h2{margin:0 0 8px;font-size:22px;line-height:1.15;color:#ffd27a}
+.ask-row{display:flex;gap:10px}
+.ask-btn{flex:none;min-width:58px;height:56px;padding:0 16px;border:0;border-radius:16px;background:#22425d;color:#fff;font-family:inherit;font-size:22px;font-weight:900;line-height:1}
+.ask-btn.go{background:#ffc857;color:#0a1630}
+.ask-field{position:relative;flex:1 1 0;min-width:0}
+/* A phone shows the last letter of a password for a moment. The letters are clear here and the dots are drawn on top. */
+.ask-field input{width:100%;height:56px;padding:0 14px;border:2px solid #ffd27a;border-radius:16px;background:#fff;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;font-size:24px;text-align:center}
+.ask-field input:focus{outline:4px solid #6bb8ff}
+.ask-field input::selection{background:transparent}
+.ask-dots{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;color:#0a1630;font-size:30px;letter-spacing:6px}
+.ask-note{min-height:24px;margin:6px 0 0;font-size:18px;font-weight:800;color:#ffd27a}
 .add-btn{flex:none;width:56px;height:56px;padding:0;border:2px solid #ffd27a;border-radius:18px;background:rgba(7,18,38,.8);color:#ffd27a}
 .add-btn svg{width:34px;height:34px;display:block;margin:auto}
 /* A sideways phone: everything on one screen, no scroll. */
@@ -184,6 +199,19 @@ body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
 <button class="add-btn" id="add-btn" type="button" aria-label="Grown-up: put Flight Club on this phone" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7M9 11.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </footer>
 
-<script src="hub.js?v=C366A3996C" defer></script>
+<div class="ask" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="ask-title">
+<form class="ask-card" id="ask-form" autocomplete="off" novalidate>
+<h2 id="ask-title">Leo, type your password.</h2>
+<div class="ask-row">
+<button class="ask-btn" id="ask-back" type="button" aria-label="Back">&#8592;</button>
+<span class="ask-field"><input id="ask-word" type="password" aria-labelledby="ask-title" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go"><span class="ask-dots" id="ask-dots" aria-hidden="true"></span></span>
+<button class="ask-btn go" id="ask-go" type="submit">Open</button>
+</div>
+<p class="ask-note" id="ask-note" role="alert"></p>
+</form>
+</div>
+
+<script src="lock.js?v=0BD46F6BE2"></script>
+<script src="hub.js?v=E2D81ECC56" defer></script>
 </body>
 </html>
