@@ -87,14 +87,14 @@ body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.2}to{opacity:.7}}
 }
 /* Art slots. Rivet delivers these files; until then each slot shows an empty framed plate. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(art/hub_background.png) center/cover no-repeat}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(5,12,30,.35),rgba(5,12,30,.55)),url(art/hub_background.webp) center/cover no-repeat}
 .place{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:6px}
-.pcard{display:block;width:100%;height:clamp(40px,11vh,150px);border-radius:12px;border:2px solid rgba(255,210,122,.55);background-color:#0b1c3d;background-position:center;background-size:cover;background-repeat:no-repeat}
-#place-rescue .pcard{background-image:url(art/island_rescue_card.png)}
-#place-valley .pcard{background-image:url(art/rainbow_valley_card.png)}
-.place[data-state="locked"] .pcard{filter:saturate(.35) brightness(.6)}
+.pcard{display:block;width:100%;height:clamp(44px,15vh,190px);border-radius:12px;border:2px solid rgba(255,210,122,.55);background-color:#0b1c3d;background-position:center;background-size:cover;background-repeat:no-repeat}
+#place-rescue .pcard{background-image:url(art/island_rescue_card.webp)}
+#place-valley .pcard{background-image:url(art/rainbow_valley_card.webp)}
+.place[data-state="locked"] .pcard{filter:saturate(.55) brightness(.72)}
 .plabel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px}
-.world{background:linear-gradient(rgba(7,18,38,.72),rgba(7,18,38,.72)),url(art/our_fleet_hangar.png) center/cover no-repeat}
+.world{background:linear-gradient(rgba(7,18,38,.45),rgba(7,18,38,.45)),url(art/our_fleet_hangar.webp) center/cover no-repeat}
 @media (max-height:480px){.pcard{height:clamp(28px,9vh,60px)}}
 </style>
 </head>
