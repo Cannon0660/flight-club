@@ -7,7 +7,7 @@ export const uid = () => Math.random().toString(36).slice(2, 9);
 const fresh = () => ({
   v: 1, visits: 0, muted: false, current: null,
   designs: [],                       // { id, name, shape, paper, tex, colors, strokes, real, created }
-  materials: [], shapes: ['dart', 'glider'], stamps2: false,
+  materials: [], shapes: ['dart'], stamps2: false,
   exp: { painted: false, colors: false, shapesFlown: [], far: false, warm: false, stars: 0 },
   expDone: [],                       // ids of finished design experiments
   lanterns: [0, 0, 0, 0, 0, 0, 0], rainbowDone: false,
@@ -75,6 +75,6 @@ export function othersFleet() {
 }
 export function leo() { return store ? readJSON('fc.leo', null) : null; }
 
-export const adventureOpen = () => S.expDone.length >= 3;
+export const adventureOpen = () => S.builds.length >= 1 || S.expDone.length >= 3;
 export const design = (id = S.current) => S.designs.find(d => d.id === id) || S.designs[0] || null;
 export { today };

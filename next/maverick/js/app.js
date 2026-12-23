@@ -78,6 +78,24 @@ export function checkExperiments() {
   save();
 }
 export function celebrate(item) { app.queue.push(item); }
+// What is open in the workshop. Flights open stickers, colours and a second shape; real builds open more.
+export function has(kind, id) {
+  if (kind === 'stamp') return S.flights >= 1 || S.stamps2 || S.expDone.length > 0;
+  if (kind === 'material') return S.materials.includes(id) || (id === 'gold' ? S.builds.length >= 1 : S.flights >= 2);
+  if (kind === 'shape') return id === 'dart' || S.shapes.includes(id) || (id === 'glider' ? S.flights >= 3 : id === 'stunt' ? S.builds.length >= 1 : S.builds.length >= 2);
+  return true;
+}
+export function flightUnlocks(before) {
+  const now = S.flights, hit = n => before < n && now >= n;
+  if (hit(1) && !S.stamps2) celebrate({ icon: 'star', title: 'New stickers!', sub: 'Stars, hearts and more are in the workshop.', action: { icon: 'brush', label: 'Build', fn: () => go('studio') } });
+  if (hit(2)) celebrate({ icon: 'heart', title: 'New paint!', sub: 'Glitter, rainbow and glow paint are in the workshop.', action: { icon: 'brush', label: 'Build', fn: () => go('studio') } });
+  if (hit(3) && !S.shapes.includes('glider')) celebrate({ icon: 'plane', title: 'A new plane shape!', sub: 'The Glider floats slowly. Try it in the workshop.', action: { icon: 'brush', label: 'Build', fn: () => go('studio') } });
+}
+// Every session ends by sending him out to the real thing.
+export function goFlyCard() {
+  const b = CONFIG.briefings.goFly || { text: 'Go fly! Build a real paper plane from the kit and throw it. Then come back and add it to Our Fleet.' };
+  celebrate({ icon: 'hand', title: 'Go fly a real plane!', sub: b.text, audio: b.audio, from: 'Mission Control', action: { icon: 'box', label: 'Build', fn: () => go('kit') } });
+}
 export function shown() {              // called when a pop-up comes to the front
   const q = app.queue[0]; if (!q || q.shown) return;
   q.shown = true;

@@ -3,7 +3,7 @@ import { S, save, design } from './save.js';
 import { TW, TH, sheet, touch, keep, drawFlat, drawPlane, outlinePath, star, OUTLINES } from './plane.js';
 import { SHAPES } from './flight.js';
 import { U, C, button, panel, fit, icon, rr } from './ui.js';
-import { go, newDesign, rollName, askName, EXPS } from './app.js';
+import { go, newDesign, rollName, askName, EXPS, has } from './app.js';
 import { sfx } from './audio.js';
 
 const COLORS = [['red', '#e8433f'], ['orange', '#f59a23'], ['yellow', '#ffd23f'], ['green', '#3fbf6f'], ['teal', '#22b8b0'], ['blue', '#3f7fe8'], ['purple', '#8b55d9'], ['pink', '#f06ba8']];
@@ -81,7 +81,8 @@ export const studio = {
     button({ x: 8, y: 6, w: 56, h: 56, icon: 'home', fn: () => go('home') });
     const flyW = Math.min(150, W * 0.36);
     button({ x: W - flyW - 8, y: 6, w: flyW, h: 56, icon: 'plane', label: 'Fly', active: true, glow: true, fn: () => go('fly') });
-    fit(d.name, 72 + (W - flyW - 88) / 2, 34, W - flyW - 96, 22, C.white);
+    button({ x: 72, y: 6, w: 76, h: 56, icon: 'box', color: C.sun, glow: S.flights >= 3 && !S.builds.length, fn: () => go('kit') });   // the real kit: build one with your hands
+    if (W - flyW - 180 > 90) fit(d.name, 156 + (W - flyW - 172) / 2, 34, W - flyW - 180, 20, C.white);
     // the paper
     const top = 70, pad = 8;
     const sw = wide ? Math.max(260, W * 0.5) : W - pad * 2, sh = wide ? H - top - pad : Math.min((W - pad * 2) * TH / TW, H * 0.32);
@@ -95,25 +96,27 @@ export const studio = {
     // tool rows
     const tx = wide ? pad * 2 + sw : pad, ty = wide ? top : top + sh + 8, tw = W - tx - pad, th = H - ty - pad;
     const per = Math.max(4, Math.min(6, Math.floor((tw + 6) / 62))), cell = Math.min(72, (tw - (per - 1) * 6) / per);
-    const mats = MATERIALS.map(m => ({ kind: 'mat', id: m[0], hex: m[1], locked: !S.materials.includes(m[0]) }));
+    const mats = MATERIALS.map(m => ({ kind: 'mat', id: m[0], hex: m[1], locked: !has('material', m[0]) }));
     const cols = [...COLORS.map(m => ({ kind: 'col', id: m[0], hex: m[1] })), ...mats];
     const tools = [
       { kind: 'tool', icon: 'dot', id: 'size', on: false }, { kind: 'tool', icon: 'mirror', id: 'mirror', on: T.mirror }, { kind: 'tool', icon: 'bucket', id: 'bucket' },
       { kind: 'tool', icon: 'undo', id: 'undo' }, { kind: 'tool', icon: 'trash', id: 'trash' }, { kind: 'tool', icon: 'plus', id: 'new' },
     ];
-    const stamps = [{ kind: 'stamp', icon: 'brush', id: null }, ...STAMPS.map((s, i) => ({ kind: 'stamp', icon: s, id: s, locked: i >= 3 && !S.stamps2 }))];
-    const shapes = Object.keys(SHAPES).map(id => ({ kind: 'shape', id, locked: !S.shapes.includes(id) }));
-    const names = [{ kind: 'tool', icon: 'dice', id: 'dice' }, { kind: 'tool', icon: 'pencil', id: 'pencil' }];
-    const rows = [];
-    for (const group of [cols, tools, stamps, [...shapes, ...names]]) for (let i = 0; i < group.length; i += per) rows.push(group.slice(i, i + per));
-    const fitRows = Math.max(1, Math.floor((th + 6) / (cell + 6)));
-    const usable = rows.length > fitRows ? Math.max(1, fitRows - 1) : fitRows;
-    const pages = Math.ceil(rows.length / usable);
+    const stamps = [{ kind: 'stamp', icon: 'brush', id: null }, ...STAMPS.map(s => ({ kind: 'stamp', icon: s, id: s, locked: !has('stamp', s) }))];
+    const shapes = Object.keys(SHAPES).map(id => ({ kind: 'shape', id, locked: !has('shape', id) }));
+    const names = [{ kind: 'tool', icon: 'dice', id: 'dice' }, { kind: 'tool', icon: 'pencil', id: 'pencil' }, { kind: 'tool', icon: 'hangar', id: 'fleet' }, { kind: 'tool', icon: S.muted ? 'mute' : 'sound', id: 'sound' }];
+    // First page: what a three year old needs (colours, stickers, shapes). Second page: the helper's tools.
+    const chunk = group => { const out = []; for (let i = 0; i < group.length; i += per) out.push(group.slice(i, i + per)); return out; };
+    const first = [...chunk(shapes), ...chunk(cols), ...chunk(stamps)], second = [...chunk(tools), ...chunk(names)];
+    const usable = Math.max(1, Math.floor((th + 6) / (cell + 6)) - 1);
+    const pageList = [];
+    for (const set of [first, second]) for (let i = 0; i < set.length; i += usable) pageList.push(set.slice(i, i + usable));
+    const pages = pageList.length;
     if (T.page >= pages) T.page = 0;
-    const showRows = rows.slice(T.page * usable, T.page * usable + usable);
+    const showRows = pageList[T.page];
     showRows.forEach((row, r) => row.forEach((it, i) => this.cell(it, tx + i * (cell + 6), ty + r * (cell + 6), cell, d)));
     if (pages > 1) {                     // more tools on the next page
-      button({ x: tx, y: ty + showRows.length * (cell + 6), w: Math.min(tw, cell * 2 + 6), h: cell, icon: 'next', color: C.sun, fn: () => { T.page = (T.page + 1) % pages; } });
+      button({ x: tx, y: ty + showRows.length * (cell + 6), w: Math.min(tw, cell * 2 + 6), h: cell, icon: T.page ? 'back' : 'wrench', fn: () => { T.page = (T.page + 1) % pages; } });
     }
   },
   cell(it, x, y, s, d) {
@@ -149,6 +152,7 @@ export const studio = {
       trash: () => { snapshot(d); const g = sheet(d).paint.getContext('2d'); g.clearRect(0, 0, TW, TH); d.paper = '#f7f3ea'; touch(d); commit(d); },
       new: () => { if (S.designs.length >= 12) { sfx.no(); return; } newDesign(d.shape); T.undo = []; },
       dice: () => { d.name = rollName(); save(); }, pencil: () => { d.name = askName(d.name); save(); },
+      fleet: () => go('fleet'), sound: () => { S.muted = !S.muted; save(); },
     }[it.id];
     if (it.id === 'size') {
       panel(x, y, s, s, C.blue, 16); c.fillStyle = hex(T.color); c.beginPath(); c.arc(x + s / 2, y + s / 2, T.big ? s * 0.3 : s * 0.15, 0, 7); c.fill();

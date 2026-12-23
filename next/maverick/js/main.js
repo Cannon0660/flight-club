@@ -30,7 +30,12 @@ function popup() {
   icon(q.icon || 'star', W / 2, y + h * 0.27, Math.min(96, h * 0.26), C.sun);
   fit(q.title, W / 2, y + h * 0.48, w - 30, 25, C.white);
   if (q.sub) wrap(q.sub, W / 2, y + h * 0.48 + 36, w - 44, 17, C.sub, 'center');
-  button({ x: x + 20, y: y + h - 86, w: w - 40, h: 68, icon: 'check', label: 'OK', active: true, glow: true, fn: () => { app.queue.shift(); hush(); } });
+  const close = () => { app.queue.shift(); hush(); };
+  if (q.action) {                                 // a picture button that takes him to the next real thing, and a tick to stay
+    const bw = (w - 52) / 2;
+    button({ x: x + 20, y: y + h - 96, w: bw, h: 80, icon: q.action.icon, color: C.sun, glow: true, fn: () => { close(); q.action.fn(); } });
+    button({ x: x + 32 + bw, y: y + h - 96, w: bw, h: 80, icon: 'check', active: true, fn: close });
+  } else button({ x: x + 20, y: y + h - 96, w: w - 40, h: 80, icon: 'check', active: true, glow: true, fn: close });
 }
 function confetti(dt) {
   for (const p of app.confetti) { p.vy += 1.4 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, Math.min(1, p.life)); ctx.fillRect(p.x * W, p.y * H, 6 + p.r, 6 + p.r); }
@@ -74,7 +79,7 @@ function release(e, cancel) {
 canvas.addEventListener('pointerup', e => release(e, false));
 canvas.addEventListener('pointercancel', e => release(e, true));
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-const KEYS = ['Space', 'ArrowUp', 'Enter', 'Escape'];
+const KEYS = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'];
 window.addEventListener('keydown', e => {
   if (!KEYS.includes(e.code) || e.repeat) { if (KEYS.includes(e.code)) e.preventDefault(); return; }
   e.preventDefault();
@@ -93,7 +98,7 @@ load(); ensureDesign();
 S.visits++; save();
 resize();
 const route = { '#fleet': 'fleet', '#valley': 'fly', '#kit': 'kit', '#studio': 'studio' }[location.hash];
-go(route || (S.visits <= 1 ? 'studio' : 'home'));     // the studio is open from minute one
+go(route || 'home');                                  // his start screen: his plane, FLY and BUILD
 window.addEventListener('hashchange', () => { const r = { '#fleet': 'fleet', '#valley': 'fly', '#kit': 'kit', '#studio': 'studio' }[location.hash]; if (r && r !== app.name) go(r); });
 if (new URLSearchParams(location.search).has('test')) window.__fc = { app, S, go };   // automated checks only
 requestAnimationFrame(frame);

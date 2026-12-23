@@ -189,6 +189,13 @@ export function drawLantern(cam, l, lit, t, i) {
   c.fillRect(x - r * 0.3, y + r * 0.82, r * 0.6, r * 0.2);
   if (lit) { c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.ellipse(x, y, r * 0.25, r * 0.42, 0, 0, 7); c.fill(); }
 }
+export function drawRing(cam, x, y, color, t, i) {
+  const c = U.ctx, px = sx(cam, x), py = sy(cam, y) + Math.sin(t * 2 + i) * 3, r = Math.max(20, cam.s * 2.2);
+  c.save(); c.shadowColor = color; c.shadowBlur = 16; c.strokeStyle = color; c.lineWidth = Math.max(5, r * 0.22);
+  c.beginPath(); c.ellipse(px, py, r * 0.62, r * (1 + 0.06 * Math.sin(t * 4 + i)), 0, 0, 7); c.stroke();
+  c.shadowBlur = 0; c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 2; c.beginPath(); c.ellipse(px, py, r * 0.5, r * 0.86, 0, 0, 7); c.stroke();
+  c.restore();
+}
 export function drawStar(cam, x, y, t, i) {
   const px = sx(cam, x), py = sy(cam, y) + Math.sin(t * 2 + i) * 3, r = Math.max(11, cam.s * 1.15);
   U.ctx.save(); U.ctx.shadowColor = C.sun; U.ctx.shadowBlur = 14;
@@ -204,14 +211,15 @@ export function drawSnow(cam, t) {
   }
 }
 // The rainbow light trail behind the plane, as on the poster.
-export function drawTrail(cam, trail, t) {
+export function drawTrail(cam, trail, t, colors) {
   const c = U.ctx; if (trail.length < 3) return;
   c.lineCap = 'round';
-  for (let b = 0; b < 5; b++) {
-    const off = (b - 2) * cam.s * 0.16;
+  const cols = colors && colors.length ? colors : ['#f6fbff'], n = cols.length;   // a plain white trail until he flies through a ring
+  for (let b = 0; b < n; b++) {
+    const off = (b - (n - 1) / 2) * cam.s * 0.16;
     for (let i = 1; i < trail.length; i++) {
       const a = trail[i - 1], p = trail[i], k = i / trail.length;
-      c.strokeStyle = RAINBOW[[0, 1, 2, 4, 6][b]]; c.globalAlpha = k * 0.55; c.lineWidth = Math.max(2, cam.s * 0.2) * (0.4 + k);
+      c.strokeStyle = cols[b]; c.globalAlpha = k * 0.55; c.lineWidth = Math.max(2, cam.s * 0.2) * (0.4 + k);
       c.beginPath(); c.moveTo(sx(cam, a[0]), sy(cam, a[1]) + off * (1.6 - k)); c.lineTo(sx(cam, p[0]), sy(cam, p[1]) + off * (1.6 - k)); c.stroke();
     }
   }

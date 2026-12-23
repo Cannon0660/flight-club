@@ -22,40 +22,23 @@ function grid(n, x, y, w, h, cols, gap = 10, maxH = 150) {
 
 // ---------- Valley home: the places of the Paper Plane Division ----------
 export const home = {
-  enter() { if (!S.seen.welcome) { S.seen.welcome = 1; save(); celebrate({ icon: 'plane', title: 'Chief Designer. Test Pilot.', sub: CONFIG.briefings.welcome.text, audio: CONFIG.briefings.welcome.audio, from: 'Mission Control', quiet: true }); } },
-  key(down, code) { if (down && code === 'Escape') hub(); },
+  key(down, code) { if (!down) return; if (code === 'Escape') hub(); else if (code === 'ArrowLeft' || code === 'Space' || code === 'Enter') go('fly', { site: 0 }); else if (code === 'ArrowRight') go('studio'); },
   draw() {
-    const { W, H } = U;
-    if (ART.card.ok) { cover(U.ctx, ART.card, W, H, 0.55); U.ctx.fillStyle = 'rgba(6,12,34,0.34)'; U.ctx.fillRect(0, 0, W, H); } else backdrop(0.3);
-    const wide = W > H * 1.15, d = design();
-    const headH = wide ? 96 : 150;
-    fit('PAPER PLANE DIVISION', W / 2, 30, W - 150, wide ? 26 : 24, C.white);
-    fit('IMAGINE. CREATE. FLY. EXPLORE.', W / 2, 62, W - 40, 16, C.mint);
-    button({ x: 8, y: 6, w: 56, h: 56, icon: 'door', fn: hub });
-    button({ x: W - 64, y: 6, w: 56, h: 56, icon: S.muted ? 'mute' : 'sound', fn: () => { S.muted = !S.muted; save(); } });
-    if (d && !wide) drawPlane(U.ctx, d, W / 2, 112, Math.min(150, W * 0.36), 0.15 + Math.sin(U.t * 1.2) * 0.06, Math.sin(U.t) * 0.2);
-    const open = adventureOpen(), lit = S.lanterns.filter(Boolean).length, stripH = 72;
-    const cells = grid(5, 12, headH, W - 24, H - headH - stripH - 24, wide ? 5 : 2, 10, wide ? 190 : 132);
-    const items = [
-      { icon: 'brush', label: 'Create', fn: () => go('studio'), glow: S.flights < 2 && !S.exp.painted },
-      { icon: 'plane', label: 'Fly', fn: () => go('fly', { site: 0 }), active: true },
-      { icon: 'flask', label: 'Experiments', fn: () => go('lab') },
-      { icon: 'box', label: 'Kit Missions', fn: () => go('kit') },
-      { icon: 'hangar', label: 'Our Fleet', fn: () => go('fleet') },
-    ];
-    items.forEach((it, i) => button({ ...cells[i], ...it }));
-    // the Moon Gate adventure: locked until three experiments are done, then seven lanterns to light
-    const sy0 = H - stripH - 10;
-    panel(12, sy0, W - 24, stripH, C.dark, 20);
-    U.hits.push({ x: 12, y: sy0, w: W - 24, h: stripH, fn: () => (open ? go('fly', { site: 1 }) : go('lab')) });
-    icon(open ? 'moon' : 'lock', 46, sy0 + stripH / 2, 34, C.sun);
-    if (open) {
-      fit('Light the Rainbow', 76 + (W - 110) * 0.3, sy0 + 22, (W - 110) * 0.6, 18, C.white);
-      for (let i = 0; i < 7; i++) icon('lantern', 84 + i * Math.min(40, (W - 120) / 7), sy0 + 50, 24, S.lanterns[i] ? ['#ff4d4d', '#ff9a2e', '#ffe14d', '#4ddc7a', '#3fc8f0', '#5b7cff', '#b06bff'][i] : '#4a5878');
-    } else {
-      fit('Moon Gate', 76 + 70, sy0 + stripH / 2, 150, 18, C.white);
-      for (let i = 0; i < 3; i++) icon('flask', W - 150 + i * 44, sy0 + stripH / 2, 30, i < S.expDone.length ? C.mint : '#4a5878');
+    // Maverick is three. His start screen is his plane and two big buttons: FLY and BUILD. Nothing else to choose.
+    const { W, H, t } = U, c = U.ctx, d = design();
+    if (ART.card.ok) { cover(c, ART.card, W, H, 0.55); c.fillStyle = 'rgba(6,12,34,0.18)'; c.fillRect(0, 0, W, H); } else backdrop(0.2);
+    const wide = W > H * 1.15;
+    const bh = wide ? Math.min(210, H * 0.42) : Math.min(190, H * 0.24), gap = 16, pad = 16;
+    const by = H - bh - pad, bw = (W - pad * 2 - gap) / 2;
+    const top = 70, room = by - top;
+    if (d) {
+      const size = Math.min(W * 0.78, room * 1.5, 620), bob = Math.sin(t * 1.6) * 8;
+      c.fillStyle = 'rgba(6,12,34,0.22)'; c.beginPath(); c.ellipse(W / 2, top + room * 0.86, size * 0.3, size * 0.045, 0, 0, 7); c.fill();
+      drawPlane(c, d, W / 2, top + room * 0.5 + bob, size, 0.16 + Math.sin(t * 1.1) * 0.07, Math.sin(t * 0.8) * 0.22);
     }
+    button({ x: pad, y: by, w: bw, h: bh, icon: 'plane', label: 'FLY', active: true, glow: true, fn: () => go('fly', { site: 0 }) });
+    button({ x: pad + bw + gap, y: by, w: bw, h: bh, icon: 'brush', label: 'BUILD', color: C.sun, fn: () => go('studio') });
+    button({ x: 8, y: 6, w: 56, h: 56, icon: 'door', fn: hub });      // the way back to the Flight Club doors
   },
 };
 
@@ -88,7 +71,7 @@ export const kit = {
   key(down, code) { if (down && code === 'Escape') go('home'); },
   draw() {
     const { W, H } = U; backdrop(0.55);
-    topBar('KIT MISSIONS', () => go('home'));
+    topBar('BUILD A REAL PLANE', () => go('studio'));
     const wide = W > H * 1.15, cells = grid(5, 12, 78, W - 24, H - 90, wide ? 2 : 1, 8, 112);
     CONFIG.kitPlanes.slice(0, 5).forEach((p, i) => {
       const b = cells[i], built = S.builds.find(x => x.kit === p.id), ph = Math.max(56, Math.min(b.h - 12, 76));
@@ -187,6 +170,8 @@ export const mission = {
         if (!S.materials.includes('gold')) S.materials.push('gold');
         save();
         celebrate({ icon: 'wings', title: 'Crew Wings earned!', sub: CONFIG.briefings.crewDone.text, audio: CONFIG.briefings.crewDone.audio, from: 'Mission Control' });
+        if (S.builds.length === 1) celebrate({ icon: 'moon', title: 'The Moon Gate is open!', sub: CONFIG.briefings.adventure.text, audio: CONFIG.briefings.adventure.audio, from: 'Mission Control' });
+        celebrate({ icon: 'hand', title: 'Now fly it for real!', sub: 'Take the plane outside with Dad. Throw it. See how far it goes.', from: 'Mission Control', quiet: true });
         go('fleet');
       }, true, 'hangar');
     }

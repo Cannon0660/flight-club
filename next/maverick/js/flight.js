@@ -43,7 +43,8 @@ export function step(s, dt, hold, world) {
   const vc = cruise(shape);
   // A fast plane lifts less than the full trim asks for, so a hard throw climbs but does not flip.
   const soft = (1 - shape.calm) + shape.calm * Math.min(1, (vc / v) * (vc / v));
-  let want = (hold ? shape.up : shape.trim) * soft;
+  const ctl = hold === true ? 1 : (hold || 0);       // 1 nose up, -1 nose down, 0 glide
+  let want = (ctl > 0 ? shape.up : ctl < 0 ? -0.015 : shape.trim) * soft;
   if (s.stall > 0) { want = -0.06; s.stall -= dt; }
   let diff = gamma + want - s.th;
   while (diff > Math.PI) diff -= 2 * Math.PI;
@@ -52,7 +53,7 @@ export function step(s, dt, hold, world) {
   let a = s.th - gamma;
   while (a > Math.PI) a -= 2 * Math.PI;
   while (a < -Math.PI) a += 2 * Math.PI;
-  if (s.stall <= 0 && (Math.abs(a) > STALL + 0.03 || (hold && v < vc * 0.62))) { s.stall = 0.55; s.stalled = true; }
+  if (s.stall <= 0 && (Math.abs(a) > STALL + 0.03 || (ctl > 0 && v < vc * 0.62))) { s.stall = 0.55; s.stalled = true; }
   const q = shape.k * v * v;
   const L = q * lift(a), D = q * drag(shape, a);
   const ux = rx / v, uy = ry / v;                 // along the air flow

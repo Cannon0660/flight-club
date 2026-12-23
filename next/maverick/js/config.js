@@ -21,7 +21,8 @@ export const CONFIG = {
   briefings: {
     welcome: { text: 'Welcome, Chief Designer. Paint a plane. Give it a name. Fly it over Rainbow Valley.', audio: null },
     kit: { text: 'Crew mission. Build a real plane together. Leo reads the booklet and leads the build. Maverick designs it and test flies it.', audio: null },
-    adventure: { text: 'The Moon Gate is open. Seven lanterns are dark. Fly to each one and light the rainbow.', audio: null },
+    adventure: { text: 'You built a real plane, so the Moon Gate is open. Seven lanterns are dark. Fly to each one and light the rainbow.', audio: null },
+    goFly: { text: 'Go fly! Build a real paper plane from the kit and throw it. Then come back and add it to Our Fleet.', audio: null },
     crewDone: { text: 'Outstanding work, crew. Your plane is in Our Fleet.', audio: null },
   },
   cheers: ['Great flight!', 'What a glide!', 'Beautiful flying!', 'Smooth landing!', 'Mission Control is proud!'],
