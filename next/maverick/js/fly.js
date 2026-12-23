@@ -7,7 +7,7 @@ import { makeWorld, LAUNCH, LAUNCH2, STARS, LANTERNS, GATE_X, ground } from './w
 import { view, sx, sy, drawSky, drawWorld, drawLantern, drawRing, drawSnow, drawTrail, RAINBOW } from './scene.js';
 import { drawPlane } from './plane.js';
 import { U, C, button, panel, fit, icon, pulse } from './ui.js';
-import { go, celebrate, flightUnlocks, goFlyCard, CONFIG } from './app.js';
+import { go, celebrate, flightUnlocks, CONFIG } from './app.js';
 import { sfx, setWind, hush } from './audio.js';
 
 const F = { phase: 'ready', site: 0, s: null, ctl: 0, key: 0, charge: 0, charging: false, trail: [], got: new Set(), colors: [], world: null, lit: 0, cheer: '', newBest: false, t: 0, landedAt: 0, session: 0, pops: [] };
@@ -37,12 +37,12 @@ function land() {
   if (!S.exp.shapesFlown.includes(d.shape)) S.exp.shapesFlown.push(d.shape);
   F.cheer = CONFIG.cheers[S.flights % CONFIG.cheers.length];
   if (F.newBest || F.colors.length >= 3) sfx.cheer();
-  flightUnlocks(before);
+  F.reward = flightUnlocks(before);
   if (!S.rainbowDone && S.lanterns.every(Boolean)) {
     S.rainbowDone = true; if (!S.collectibles.includes('rainbow')) S.collectibles.push('rainbow');
     celebrate({ icon: 'heart', title: 'You lit the rainbow!', sub: 'Rainbow Wings are in Our Fleet. Now build a real plane and fly it.', action: { icon: 'box', label: 'Build', fn: () => go('kit') } });
   }
-  if (F.session % 5 === 0) goFlyCard();           // short sessions: the game sends him out to fly for real
+           // short sessions: the game sends him out to fly for real
   save();
 }
 function pad() {                                   // a controller stick or button, if one is plugged in
@@ -62,7 +62,8 @@ const inside = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y +
 
 export const fly = {
   enter(p) { if (p.site !== undefined) F.site = p.site; if (!adventureOpen()) F.site = 0; ready(); },
-  leave() { hush(); },
+  cancel() { F.charging = false; F.charge = F.key = F.ctl = 0; },
+  leave() { this.cancel(); hush(); },
   down(x, y) {
     if (F.phase === 'ready') { F.charging = true; F.charge = 0; }
     else if (F.phase === 'air') F.ctl = inside(downBtn(), x, y) ? -1 : 1;
@@ -153,9 +154,11 @@ export const fly = {
       panel(px0, py0, pw, 198, C.dark, 24);
       if (F.newBest) icon('star', px0 + 34, py0 + 30, 34, C.sun);
       fit(F.newBest ? 'New best flight!' : F.cheer, W / 2, py0 + 30, pw - 110, 22, F.newBest ? C.sun : C.white);
-      const bw = (pw - 36) / 3;
-      button({ x: px0 + 12, y: py0 + 58, w: bw * 2, h: 128, icon: 'again', active: true, glow: true, fn: ready });
-      button({ x: px0 + 24 + bw * 2, y: py0 + 58, w: bw, h: 128, icon: 'brush', color: C.sun, fn: () => go('studio') });
+      const bw = (pw - 40) / 3;
+      fit((F.reward ? F.reward + '  ' : '') + 'Go fly a paper plane!', W / 2, py0 + 61, pw - 16, 18, C.mint);
+      button({ x:px0+20+bw, y:py0+82, w:bw, h:104, icon:'book', label:'Kit', color:C.sun, fn:()=>go('kit') });
+      button({ x: px0 + 12, y: py0 + 82, w: bw, h: 104, icon: 'again', active: true, glow: true, fn: ready });
+      button({ x: px0 + 28 + bw * 2, y: py0 + 82, w: bw, h: 104, icon: 'brush', color: C.sun, fn: () => go('studio') });
     }
   },
 };

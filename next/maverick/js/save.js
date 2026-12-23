@@ -5,7 +5,7 @@ const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0');
 export const uid = () => Math.random().toString(36).slice(2, 9);
 
 const fresh = () => ({
-  v: 1, visits: 0, muted: false, current: null,
+  v: 1, legacyGate: false, visits: 0, muted: false, current: null,
   designs: [],                       // { id, name, shape, paper, tex, colors, strokes, real, created }
   materials: [], shapes: ['dart'], stamps2: false,
   exp: { painted: false, colors: false, shapesFlown: [], far: false, warm: false, stars: 0 },
@@ -27,8 +27,11 @@ export function load() {
     const raw = store && store.getItem(KEY);
     if (raw) {
       let d = null; try { d = JSON.parse(raw); } catch { d = null; }
-      if (d && d.v === 1) S = Object.assign(fresh(), d);
-      else { try { store.setItem(KEY + '.bak', raw); } catch { /* no room for the copy */ } }   // keep a save we cannot read
+      if (d && d.v === 1 && Array.isArray(d.designs) && d.designs.every(x => x && typeof x.id === 'string')) {
+        const earned = d.legacyGate === undefined ? Array.isArray(d.expDone) && d.expDone.length >= 3 : d.legacyGate === true;
+        S = Object.assign(fresh(), d, { v: 1, legacyGate: earned });
+      }
+      else { store = null; full = true; }   // keep a save we cannot read
     }
   } catch { /* storage refused: play without saving */ }
   const f = fresh();
@@ -41,15 +44,12 @@ export function load() {
   return S;
 }
 export function save() {
-  if (!store) return false;
-  let ok = true;
+  if (!store) { full = true; return false; }
   try { store.setItem(KEY, JSON.stringify(S)); }
-  catch {                            // storage full: keep progress and the plane in hand, let older paintings go
-    try { store.setItem(KEY, JSON.stringify({ ...S, designs: S.designs.map(d => (d.id === S.current ? d : { ...d, tex: null })) })); full = true; }
-    catch { ok = false; }
-  }
+  catch { full = true; return false; }
+  full = false;
   share();
-  return ok;
+  return true;
 }
 function readJSON(k, fallback) { try { const v = JSON.parse(store.getItem(k)); return v ?? fallback; } catch { return fallback; } }
 
@@ -75,6 +75,6 @@ export function othersFleet() {
 }
 export function leo() { return store ? readJSON('fc.leo', null) : null; }
 
-export const adventureOpen = () => S.builds.length >= 1 || S.expDone.length >= 3;
+export const adventureOpen = () => S.builds.length >= 1 || S.legacyGate === true;
 export const design = (id = S.current) => S.designs.find(d => d.id === id) || S.designs[0] || null;
 export { today };

@@ -71,18 +71,12 @@ export const kit = {
   key(down, code) { if (down && code === 'Escape') go('home'); },
   draw() {
     const { W, H } = U; backdrop(0.55);
-    topBar('BUILD A REAL PLANE', () => go('studio'));
+    topBar('Pick a plane in the kit booklet', () => go('studio'));
     const wide = W > H * 1.15, cells = grid(5, 12, 78, W - 24, H - 90, wide ? 2 : 1, 8, 112);
     CONFIG.kitPlanes.slice(0, 5).forEach((p, i) => {
       const b = cells[i], built = S.builds.find(x => x.kit === p.id), ph = Math.max(56, Math.min(b.h - 12, 76));
       panel(b.x, b.y, b.w, b.h, C.dark, 20);
-      // one big play button per plane; until Dad's video arrives the slot says Coming Soon
-      button({ x: b.x + 8, y: b.y + (b.h - ph) / 2, w: ph, h: ph, icon: 'play', color: p.video ? C.sun : C.blue, disabled: !p.video, fn: () => playVideo(p.video) });
-      const tx = b.x + ph + 20, bw = Math.min(124, b.w * 0.3), tw = b.w - ph - bw - 40;
-      fit(p.name, tx + tw / 2, b.y + b.h / 2 - 14, tw, 20, C.white);
-      if (!p.video) { panel(tx + tw / 2 - Math.min(tw, 190) / 2, b.y + b.h / 2 + 2, Math.min(tw, 190), 26, C.sun, 13); fit('Video coming soon', tx + tw / 2, b.y + b.h / 2 + 15, Math.min(tw, 190) - 10, 16, C.ink, 'center', 700); }
-      else fit('Watch Dad build it', tx + tw / 2, b.y + b.h / 2 + 15, tw, 16, C.sub, 'center', 600);
-      button({ x: b.x + b.w - bw - 8, y: b.y + (b.h - ph) / 2, w: bw, h: ph, icon: built ? 'check' : 'box', label: built ? 'Built' : 'Build', active: !built, fn: () => go('mission', { plane: p }) });
+      button({x:b.x,y:b.y,w:b.w,h:b.h, icon:built?'check':'book',label:p.name,active:!built,fn:()=>go('mission',{plane:p})});
     });
   },
 };
@@ -102,7 +96,7 @@ function arc(kind, x, y, s) {
   c.stroke();
 }
 export const mission = {
-  enter(p) { Object.assign(K, { plane: p.plane || CONFIG.kitPlanes[0], step: 0, checks: [0, 0, 0], name: rollName(), throws: [], report: null, steps: 0 }); },
+  enter(p) { Object.assign(K, { plane: p.plane || CONFIG.kitPlanes[0], step: 1, checks: [0, 0, 0], name: rollName(), throws: [], report: null, steps: 0 }); },
   key(down, code) { if (down && code === 'Escape') go('kit'); },
   draw() {
     const { W, H } = U, c = U.ctx; backdrop(0.6);
@@ -123,7 +117,7 @@ export const mission = {
       next('Start', () => { K.step = 1; });
     } else if (K.step === 1) {
       who('book', 'Leo', 'Chief Engineer');
-      const used = wrap(`Open the kit booklet. Find "${p.name}". Read every step out loud. Lead the build.`, bx, by + 14, bw, 19, C.white);
+      const used = wrap(`Find plane ${CONFIG.kitPlanes.indexOf(p)+1} in the kit booklet. Read the steps. Fold it together.`, bx, by + 14, bw, 19, C.white);
       fit('READ. BUILD. INSPECT. IMPROVE.', bx + bw / 2, by + 34 + used, bw, 16, C.sun, 'center', 800);
       if (p.video) button({ x: bx, y: by + 60 + used, w: bw, h: 60, icon: 'play', label: 'Watch Dad build it', color: C.sun, fn: () => playVideo(p.video) });
       next('We built it', () => { K.step = 2; }, true, 'wrench');
@@ -168,10 +162,8 @@ export const mission = {
         S.builds.unshift({ id: uid(), kit: p.id, kitName: p.name, name: K.name, date: today(), steps: best, twin: twin.id });
         if (!S.collectibles.includes('crew')) S.collectibles.push('crew');
         if (!S.materials.includes('gold')) S.materials.push('gold');
-        save();
-        celebrate({ icon: 'wings', title: 'Crew Wings earned!', sub: CONFIG.briefings.crewDone.text, audio: CONFIG.briefings.crewDone.audio, from: 'Mission Control' });
-        if (S.builds.length === 1) celebrate({ icon: 'moon', title: 'The Moon Gate is open!', sub: CONFIG.briefings.adventure.text, audio: CONFIG.briefings.adventure.audio, from: 'Mission Control' });
-        celebrate({ icon: 'hand', title: 'Now fly it for real!', sub: 'Take the plane outside with Dad. Throw it. See how far it goes.', from: 'Mission Control', quiet: true });
+        if (!save()) { go('fleet'); return; }
+        celebrate({ icon:'wings',title:'Crew Wings!',sub:'Moon Gate is open. Show Dad how your plane flies.',from:'Mission Control' });
         go('fleet');
       }, true, 'hangar');
     }
@@ -182,12 +174,12 @@ export const mission = {
 const FL = { page: 0, pick: null, sure: false };
 export const fleet = {
   enter() { FL.page = 0; FL.pick = null; FL.sure = false; FL.leo = leo(); FL.extra = othersFleet(); },
-  key(down, code) { if (down && code === 'Escape') (FL.pick ? (FL.pick = null) : go('home')); },
+  key(down, code) { if (down && code === 'Escape') (FL.pick ? (FL.pick = null) : hub()); },
   draw() {
     const { W, H } = U, c = U.ctx;
     if (ART.hangar.ok) { cover(c, ART.hangar, W, H); c.fillStyle = 'rgba(6,12,34,0.28)'; c.fillRect(0, 0, W, H); } else backdrop(0.6);   // painted hangar when it has arrived
-    topBar('OUR FLEET', () => go('home'));
-    button({ x: W - 64, y: 6, w: 56, h: 56, icon: 'door', fn: hub });
+    topBar('OUR FLEET', hub, 'home');
+    button({ x: W - 64, y: 6, w: 56, h: 56, icon: 'book', fn: () => go('kit') });
     // the shared collectibles shelf
     const have = id => S.collectibles.includes(id);
     panel(12, 74, W - 24, 62, C.dark, 18);
@@ -235,7 +227,7 @@ export const fleet = {
     if (cd.type === 'other') {
       icon(cd.e.kind === 'drone' ? 'drone' : 'plane', cx, cy, 110, C.mint);
       fit(cd.e.name || 'Aircraft', cx, y + h * 0.56, w - 30, 24, C.white); fit((cd.e.owner || 'Leo') + '  ·  Drone Training Division', cx, y + h * 0.56 + 30, w - 30, 16, C.mint, 'center', 600);
-      button({ x: x + 16, y: by, w: w - 32, h: 68, icon: 'door', label: 'Flight Club', active: true, fn: hub });
+      button({ x: x + 16, y: by, w: w - 32, h: 68, icon: 'door', label: 'Fly the drone', active: true, fn: () => { location.href = CONFIG.droneUrl; } });
       return;
     }
     const d = cd.type === 'build' ? S.designs.find(q => q.id === cd.b.twin) : cd.d;

@@ -1,5 +1,5 @@
 // Start-up, the frame loop, input, and the pop-up cards (unlocks and Mission Control).
-import { load, save, S } from './save.js';
+import { load, save, S, full } from './save.js';
 import { U, C, begin, button, panel, fit, wrap, icon } from './ui.js';
 import { app, go, ensureDesign, shown } from './app.js';
 import { fly } from './fly.js';
@@ -47,6 +47,10 @@ function frame(now) {
   begin(ctx, W, H, clock);
   app.screen.draw();
   popup(); confetti(dt);
+  if (full) {
+    const width = Math.min(390, W - 16);
+    button({x:(W-width)/2,y:72,w:width,h:58,label:'Not saved. Tap to retry.',color:C.sun,fn:save});
+  }
   requestAnimationFrame(frame);
 }
 
@@ -73,7 +77,7 @@ function release(e, cancel) {
   active = null;
   const [x, y] = pos(e);
   if (U.press) { const h = U.press; U.press = null; if (!cancel && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { sfx.tap(); h.fn(); } }
-  else if (screenHas) app.screen.up?.(x, y);
+  else if (screenHas) { if (cancel && app.screen.cancel) app.screen.cancel(); else app.screen.up?.(x, y); }
   screenHas = false;
 }
 canvas.addEventListener('pointerup', e => release(e, false));
@@ -87,18 +91,24 @@ window.addEventListener('keydown', e => {
   app.screen.key?.(true, e.code);
 });
 window.addEventListener('keyup', e => { if (KEYS.includes(e.code) && !app.queue.length) app.screen.key?.(false, e.code); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); app.screen.up?.(); save(); } });
+function cancelInput() {
+  if (active !== null) release({pointerId:active,clientX:U.px,clientY:U.py},true);
+  app.screen.cancel?.(); hush();
+}
+window.addEventListener('blur',cancelInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelInput(); if (app.name === "studio") save(); } });
+window.addEventListener('beforeunload', e => { if (full) { e.preventDefault(); e.returnValue = ''; } });
 
 // the follow-along video player
 const box = document.getElementById('video');
 document.getElementById('video-close').addEventListener('click', () => { const v = box.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load(); box.hidden = true; });
 
 Object.assign(app.screens, { home, studio, fly, lab, kit, mission, fleet });
-load(); ensureDesign();
-S.visits++; save();
+load(); if (!document.body.hasAttribute('data-fleet')) ensureDesign();
+if (!document.body.hasAttribute('data-fleet')) { S.visits++; save(); }
 resize();
 const route = { '#fleet': 'fleet', '#valley': 'fly', '#kit': 'kit', '#studio': 'studio' }[location.hash];
-go(route || 'home');                                  // his start screen: his plane, FLY and BUILD
+go(document.body.hasAttribute('data-fleet') ? 'fleet' : route || 'home');                                  // his start screen: his plane, FLY and BUILD
 window.addEventListener('hashchange', () => { const r = { '#fleet': 'fleet', '#valley': 'fly', '#kit': 'kit', '#studio': 'studio' }[location.hash]; if (r && r !== app.name) go(r); });
-if (new URLSearchParams(location.search).has('test')) window.__fc = { app, S, go };   // automated checks only
+
 requestAnimationFrame(frame);

@@ -37,7 +37,7 @@ main{flex:1 1 auto;display:flex;flex-direction:column;gap:10px}
 .name{display:block;font-size:clamp(26px,7.5vw,44px);font-weight:900;line-height:1.1;color:#ffffff;overflow-wrap:anywhere}
 .division{display:block;margin-top:2px;font-size:18px;font-weight:800;color:#ffd27a}
 .words{display:block;margin-top:2px;font-size:18px;font-weight:600;color:#e3eafc}
-.place{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;min-height:56px;padding:6px 8px;border-radius:16px;border:2px dashed rgba(201,212,238,.7);background:rgba(4,11,28,.55);text-align:center}
+.place{color:inherit;cursor:pointer;text-decoration:none;margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;min-height:56px;padding:6px 8px;border-radius:16px;border:2px dashed rgba(201,212,238,.7);background:rgba(4,11,28,.55);text-align:center}
 .pname{font-size:18px;font-weight:800;color:#ffffff}
 .pstate{display:inline-flex;align-items:center;gap:6px;font-size:18px;font-weight:700;color:#c9d4ee}
 .pstate svg{width:28px;height:28px;flex:none}
@@ -128,22 +128,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 </div>
 
 <div class="places">
-<p class="place" id="place-rescue" data-state="locked">
+<a class="place" href="./leo/#rescue" id="place-rescue" data-state="locked">
 <span class="pcard" aria-hidden="true"></span>
 <span class="plabel"><span class="pname">Island Rescue</span>
 <span class="pstate"><svg class="i-lock" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="i-open" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><span id="state-rescue">Locked</span></span></span>
-</p>
-<p class="place" id="place-valley" data-state="locked">
+</a>
+<a class="place" href="./maverick/#valley" id="place-valley" data-state="locked">
 <span class="pcard" aria-hidden="true"></span>
 <span class="plabel"><span class="pname">Rainbow Valley</span>
 <span class="pstate"><svg class="i-lock" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="i-open" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><span id="state-valley">Locked</span></span></span>
-</p>
+</a>
 </div>
 </main>
 
 <footer class="world">
 <p class="wlabel">Shared Adventure World</p>
-<a class="fleet-btn" id="fleet-btn" href="./maverick/#fleet">Our Fleet<span class="badge" id="fleet-badge" hidden>Coming soon</span></a>
+<a class="fleet-btn" id="fleet-btn" href="./fleet/">Our Fleet<span class="badge" id="fleet-badge" hidden>Coming soon</span></a>
 <span class="hangar" id="hangar" role="img" aria-label="Aircraft in our fleet" hidden></span>
 <span class="crew" id="crew" hidden><svg aria-hidden="true" focusable="false"><use href="#i-star"/></svg>Crew mission done</span>
 </footer>

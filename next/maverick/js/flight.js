@@ -80,7 +80,7 @@ export function simulate(shapeId, world, x0, y0, power, holdFn = () => false, dt
   const path = [];
   let n = 0;
   while (!s.landed && n < 120 * 95) {
-    step(s, dt, !!holdFn(s), world);
+    step(s, dt, holdFn(s), world);
     if (n % 12 === 0) path.push([s.x, s.y]);
     n++;
   }

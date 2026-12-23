@@ -81,8 +81,8 @@ export const studio = {
     button({ x: 8, y: 6, w: 56, h: 56, icon: 'home', fn: () => go('home') });
     const flyW = Math.min(150, W * 0.36);
     button({ x: W - flyW - 8, y: 6, w: flyW, h: 56, icon: 'plane', label: 'Fly', active: true, glow: true, fn: () => go('fly') });
-    button({ x: 72, y: 6, w: 76, h: 56, icon: 'box', color: C.sun, glow: S.flights >= 3 && !S.builds.length, fn: () => go('kit') });   // the real kit: build one with your hands
-    if (W - flyW - 180 > 90) fit(d.name, 156 + (W - flyW - 172) / 2, 34, W - flyW - 180, 20, C.white);
+    button({ x: 72, y: 6, w: Math.min(196, W - flyW - 88), h: 56, icon: 'book', label: 'Kit', color: C.sun, glow: !S.builds.length, fn: () => go('kit') });   // the real kit: build one with your hands
+    if (W - flyW - 300 > 120) fit(d.name, 276 + (W - flyW - 296) / 2, 34, W - flyW - 300, 20, C.white);
     // the paper
     const top = 70, pad = 8;
     const sw = wide ? Math.max(260, W * 0.5) : W - pad * 2, sh = wide ? H - top - pad : Math.min((W - pad * 2) * TH / TW, H * 0.32);

@@ -6,9 +6,14 @@ import { sfx, voice } from './audio.js';
 
 export const app = { screen: null, name: '', screens: {}, queue: [], confetti: [] };
 export function go(name, params = {}) {
+  if (document.body.hasAttribute('data-fleet') && name !== 'fleet') {
+    location.href = name === 'home' ? '../' : '../maverick/#' + (name === 'fly' ? 'valley' : name);
+    return;
+  }
   app.screen?.leave?.();
   app.name = name; app.screen = app.screens[name];
   app.screen.enter?.(params);
+  if (document.body.hasAttribute('data-fleet')) return;
   const hash = { fleet: '#fleet', fly: '#valley', kit: '#kit' }[name] || '#';
   try { history.replaceState(null, '', hash === '#' ? location.pathname + location.search : hash); } catch { /* file:// or a locked-down browser */ }
 }
@@ -28,7 +33,7 @@ export function newDesign(shape = 'dart', opts = {}) {
   S.designs.push(d); S.current = d.id;
   sheet(d);
   if (opts.starter) { starter(d); keep(d); }
-  save();
+  if (!d.real) save();
   return d;
 }
 export function removeDesign(id) {
@@ -50,32 +55,10 @@ export const EXPS = [
 ];
 export const FAR_X = 180;
 export const STAR_GOAL = 30, WARM_GOAL = 6;
-function met(id) {
-  const e = S.exp;
-  return { painted: e.painted, colors: e.colors, shapes: e.shapesFlown.length >= 2, far: e.far, warm: e.warm, stars: e.stars >= STAR_GOAL }[id];
-}
 export function progress(id) {
   if (id === 'shapes') return Math.min(2, S.exp.shapesFlown.length) + ' / 2';
   if (id === 'stars') return Math.min(STAR_GOAL, S.exp.stars) + ' / ' + STAR_GOAL;
   return '';
-}
-function grant(r) {
-  if (r.material && !S.materials.includes(r.material)) S.materials.push(r.material);
-  if (r.shape && !S.shapes.includes(r.shape)) S.shapes.push(r.shape);
-  if (r.stamps2) S.stamps2 = true;
-}
-export function checkExperiments() {
-  const wasOpen = adventureOpen();
-  for (const x of EXPS) {
-    if (!S.expDone.includes(x.id) && met(x.id)) {
-      S.expDone.push(x.id); grant(x.reward);
-      celebrate({ icon: x.reward.icon, title: 'New: ' + x.reward.label, sub: 'Experiment done: ' + x.label });
-    }
-  }
-  if (!wasOpen && adventureOpen()) {
-    celebrate({ icon: 'moon', title: 'The Moon Gate is open!', sub: CONFIG.briefings.adventure.text, audio: CONFIG.briefings.adventure.audio, from: 'Mission Control' });
-  }
-  save();
 }
 export function celebrate(item) { app.queue.push(item); }
 // What is open in the workshop. Flights open stickers, colours and a second shape; real builds open more.
@@ -86,15 +69,7 @@ export function has(kind, id) {
   return true;
 }
 export function flightUnlocks(before) {
-  const now = S.flights, hit = n => before < n && now >= n;
-  if (hit(1) && !S.stamps2) celebrate({ icon: 'star', title: 'New stickers!', sub: 'Stars, hearts and more are in the workshop.', action: { icon: 'brush', label: 'Build', fn: () => go('studio') } });
-  if (hit(2)) celebrate({ icon: 'heart', title: 'New paint!', sub: 'Glitter, rainbow and glow paint are in the workshop.', action: { icon: 'brush', label: 'Build', fn: () => go('studio') } });
-  if (hit(3) && !S.shapes.includes('glider')) celebrate({ icon: 'plane', title: 'A new plane shape!', sub: 'The Glider floats slowly. Try it in the workshop.', action: { icon: 'brush', label: 'Build', fn: () => go('studio') } });
-}
-// Every session ends by sending him out to the real thing.
-export function goFlyCard() {
-  const b = CONFIG.briefings.goFly || { text: 'Go fly! Build a real paper plane from the kit and throw it. Then come back and add it to Our Fleet.' };
-  celebrate({ icon: 'hand', title: 'Go fly a real plane!', sub: b.text, audio: b.audio, from: 'Mission Control', action: { icon: 'box', label: 'Build', fn: () => go('kit') } });
+  return ['New stickers!', 'New paint!', 'Glider ready!'][before] || '';
 }
 export function shown() {              // called when a pop-up comes to the front
   const q = app.queue[0]; if (!q || q.shown) return;

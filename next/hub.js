@@ -6,7 +6,7 @@
   var CONFIG = {
     leo: "./leo/",
     maverick: "./maverick/",
-    fleet: "./maverick/#fleet",
+    fleet: "./fleet/",
     maverickReady: true,
     fleetReady: true
   };
@@ -127,8 +127,9 @@
       "Paper Plane Division. Design and fly aircraft.");
 
     setPlace("place-rescue", "state-rescue", isRecord(leo) && leo.rescue === true);
-    setPlace("place-valley", "state-valley", isRecord(mav) && mav.valley === true);
+    setPlace("place-valley", "state-valley", true);
 
+    if (!(isRecord(leo) && leo.rescue === true)) el("state-rescue").textContent = "Finish Hover twice";
     showFleet(read("fc.fleet"));
 
     var crewEl = el("crew");
