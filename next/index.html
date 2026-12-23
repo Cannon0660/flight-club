@@ -81,11 +81,6 @@ main{gap:8px}
 .wlabel{flex:0 1 auto}
 .world{padding:4px 10px;row-gap:4px}
 }
-@media (prefers-reduced-motion:no-preference){
-body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
-.door,.fleet-btn{transition:transform .12s ease,background-color .12s ease,border-color .12s ease}
-@keyframes twinkle{from{opacity:.2}to{opacity:.7}}
-}
 /* Art slots. Rivet delivers these files; until then each slot shows an empty framed plate. */
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(5,12,30,.35),rgba(5,12,30,.55)),url(art/hub_background.webp) center/cover no-repeat}
 .place{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:6px}
@@ -96,6 +91,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .plabel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px}
 .world{background:linear-gradient(rgba(7,18,38,.45),rgba(7,18,38,.45)),url(art/our_fleet_hangar.webp) center/cover no-repeat}
 @media (max-height:480px){.pcard{height:clamp(28px,9vh,60px)}}
+@media (min-width:900px) and (min-height:650px){
+  body{height:100vh;height:100dvh;min-height:650px}
+  .doors{grid-template-rows:minmax(0,1fr);min-height:246px;flex:1 1 0}
+  main{min-height:0}
+  .places,.world,.top{flex:none}
+  .frame{min-height:110px}
+}
+html{overflow-y:auto}
+@media (prefers-reduced-motion:no-preference){
+body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
+.door,.fleet-btn{transition:transform .12s ease,background-color .12s ease,border-color .12s ease}
+@keyframes twinkle{from{opacity:.2}to{opacity:.7}}
+}
 </style>
 </head>
 <body>
