@@ -95,5 +95,5 @@ resize();
 const route = { '#fleet': 'fleet', '#valley': 'fly', '#kit': 'kit', '#studio': 'studio' }[location.hash];
 go(route || (S.visits <= 1 ? 'studio' : 'home'));     // the studio is open from minute one
 window.addEventListener('hashchange', () => { const r = { '#fleet': 'fleet', '#valley': 'fly', '#kit': 'kit', '#studio': 'studio' }[location.hash]; if (r && r !== app.name) go(r); });
-window.__fc = { app, S, go };                          // for automated checks only
+if (new URLSearchParams(location.search).has('test')) window.__fc = { app, S, go };   // automated checks only
 requestAnimationFrame(frame);

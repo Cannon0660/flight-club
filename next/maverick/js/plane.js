@@ -70,7 +70,7 @@ export function starter(d) {
     });
     for (const [x, o] of [[70, 80], [150, 62], [230, 30]]) star(g, x, TH / 2 + side * o, 9, '#f5b82e');
   }
-  d.colors = cols.slice(); d.strokes = 0; touch(d);
+  d.colors = []; d.strokes = 0; touch(d);     // the starter art does not count as his own colours
 }
 export function star(g, x, y, r, color, points = 5) {
   g.fillStyle = color; g.beginPath();

@@ -29,7 +29,7 @@ function land() {
   const fromHill = !(F.site === 1 && adventureOpen());
   if (fromHill) {
     F.newBest = x > S.best + 0.5; if (F.newBest) S.best = x;
-    S.flags = [...S.flags.filter(f => f.best && !F.newBest), { x, best: F.newBest }].slice(-6);
+    S.flags = [...S.flags.filter(f => !(f.best && F.newBest)), { x, best: F.newBest }].slice(-6);
   }
   if (d.strokes > 0) S.exp.painted = true;
   if ((d.colors || []).length >= 3 && d.strokes > 0) S.exp.colors = true;
@@ -59,6 +59,7 @@ export const fly = {
   update(dt) {
     F.t += dt;
     if (F.charging) F.charge += dt;
+    F.lit = Math.max(0, F.lit - dt);
     if (F.phase !== 'air') return;
     const s = F.s, n = 4;
     for (let i = 0; i < n && !s.landed; i++) {
@@ -76,7 +77,6 @@ export const fly = {
       if (!S.lanterns[i] && Math.hypot(l.x - s.x, l.y - s.y) < 3.2) { S.lanterns[i] = 1; sfx.lantern(); F.lit = 1.2; save(); }
     });
     setWind(Math.hypot(s.vx, s.vy));
-    F.lit = Math.max(0, F.lit - dt);
     if (s.landed) land();
   },
   draw() {

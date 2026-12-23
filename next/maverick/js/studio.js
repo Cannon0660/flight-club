@@ -20,7 +20,7 @@ function undo(d) {
   const u = T.undo.pop(); if (!u) { sfx.no(); return; }
   sheet(d).paint.getContext('2d').putImageData(u.img, 0, 0); d.paper = u.paper; touch(d); commit(d);
 }
-function commit(d) { keep(d); save(); }
+function commit(d) { keep(d); clearTimeout(T.timer); T.timer = setTimeout(save, 700); }   // the write waits a moment so painting stays smooth
 function used(d, id) { d.colors = d.colors || []; if (!d.colors.includes(id)) d.colors.push(id); d.strokes = (d.strokes || 0) + 1; }
 
 function dab(g, x0, y0, x1, y1) {
@@ -31,7 +31,9 @@ function dab(g, x0, y0, x1, y1) {
   else if (id === 'gold') { const gr = g.createLinearGradient(x0, y0 - w, x0, y0 + w); gr.addColorStop(0, '#fff1a8'); gr.addColorStop(0.5, '#d9a520'); gr.addColorStop(1, '#8a6410'); g.strokeStyle = gr; }
   else if (id === 'glitter') g.strokeStyle = 'rgba(245,197,66,0.5)';
   else g.strokeStyle = hex(id);
-  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.shadowBlur = 0;
+  if (x0 === x1 && y0 === y1) { g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(x1, y1, w / 2, 0, 7); g.fill(); }   // a tap leaves a dot
+  else { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  g.shadowBlur = 0;
   if (id === 'glitter' || id === 'gold') for (let i = 0; i < (id === 'gold' ? 2 : 6); i++) {
     g.fillStyle = id === 'gold' ? '#fffbe0' : ['#fff', '#ffe98a', '#ff9de0', '#9df0ff', '#f5c542'][Math.floor(Math.random() * 5)];
     const r = 1 + Math.random() * 2.4; g.beginPath(); g.arc(x1 + (Math.random() - 0.5) * w * 1.3, y1 + (Math.random() - 0.5) * w * 1.3, r, 0, 7); g.fill();
@@ -61,7 +63,7 @@ const inSheet = p => p && p[0] >= -6 && p[0] <= TW + 6 && p[1] >= -6 && p[1] <= 
 
 export const studio = {
   enter() { T.undo = []; T.last = null; T.page = 0; },
-  leave() { const d = design(); if (d && T.dirty) { commit(d); T.dirty = false; } },
+  leave() { const d = design(); clearTimeout(T.timer); if (d) { keep(d); save(); T.dirty = false; } },
   down(x, y) {
     const d = design(), p = toSheet(x, y); if (!inSheet(p)) return;
     snapshot(d); T.painting = true; T.last = null; used(d, T.color);
@@ -105,15 +107,13 @@ export const studio = {
     const rows = [];
     for (const group of [cols, tools, stamps, [...shapes, ...names]]) for (let i = 0; i < group.length; i += per) rows.push(group.slice(i, i + per));
     const fitRows = Math.max(1, Math.floor((th + 6) / (cell + 6)));
-    const pages = Math.ceil(rows.length / fitRows);
+    const usable = rows.length > fitRows ? Math.max(1, fitRows - 1) : fitRows;
+    const pages = Math.ceil(rows.length / usable);
     if (T.page >= pages) T.page = 0;
-    const usable = pages > 1 ? Math.max(1, fitRows - 0) : fitRows;
     const showRows = rows.slice(T.page * usable, T.page * usable + usable);
     showRows.forEach((row, r) => row.forEach((it, i) => this.cell(it, tx + i * (cell + 6), ty + r * (cell + 6), cell, d)));
     if (pages > 1) {                     // more tools on the next page
-      const last = showRows[showRows.length - 1], col = Math.min(per - 1, last.length);
-      const bx = last.length < per ? tx + col * (cell + 6) : W - 64, by = last.length < per ? ty + (showRows.length - 1) * (cell + 6) : 68;
-      button({ x: bx, y: by, w: cell, h: cell, icon: 'next', color: C.sun, fn: () => { T.page = (T.page + 1) % pages; } });
+      button({ x: tx, y: ty + showRows.length * (cell + 6), w: Math.min(tw, cell * 2 + 6), h: cell, icon: 'next', color: C.sun, fn: () => { T.page = (T.page + 1) % pages; } });
     }
   },
   cell(it, x, y, s, d) {

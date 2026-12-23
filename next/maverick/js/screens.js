@@ -70,6 +70,7 @@ export const lab = {
       icon(x.icon, b.x + 34, b.y + 34, 34, done ? C.mint : C.white);
       if (done) icon('check', b.x + b.w - 30, b.y + 30, 28, C.mint); else if (progress(x.id)) text(progress(x.id), b.x + b.w - 14, b.y + 32, 17, C.sun, 'right');
       wrap(x.label, b.x + 14, b.y + 74, b.w - 28, 17, C.white, 'left', 1.25, 700);
+      U.hits.push({ ...b, fn: () => go(x.id === 'painted' || x.id === 'colors' ? 'studio' : 'fly', { site: 0 }) });   // a card leads to the place where the experiment happens
       if (b.h > 136) { icon(done ? x.reward.icon : 'gift', b.x + 28, b.y + b.h - 26, 26, C.sun); fit(done ? x.reward.label : '?', b.x + 48 + (b.w - 62) / 2, b.y + b.h - 26, b.w - 62, 16, C.sun, 'center', 700); }
     });
   },
@@ -121,60 +122,62 @@ export const mission = {
   draw() {
     const { W, H } = U, c = U.ctx; backdrop(0.6);
     topBar('CREW MISSION', () => go('kit'));
-    const w = Math.min(W - 16, 600), x = (W - w) / 2, y = 76, h = H - y - 10;
+    const side = H < 560 && W > H;                  // a phone held sideways: Next moves to a column on the right
+    const w = Math.min(W - 16, side ? 900 : 600), x = (W - w) / 2, y = 76, h = H - y - 10;
     panel(x, y, w, h, C.dark, 24);
     for (let i = 0; i < 6; i++) { c.fillStyle = i <= K.step ? C.mint : '#3a4f6e'; c.beginPath(); c.arc(W / 2 + (i - 2.5) * 22, y + 18, 6, 0, 7); c.fill(); }
     const who = (ic, name, role) => { icon(ic, x + 36, y + 58, 34, C.sun); fit(name, x + 62 + (w - 80) / 2, y + 48, w - 84, 20, C.white, 'center'); fit(role, x + 62 + (w - 80) / 2, y + 72, w - 84, 16, C.mint, 'center', 700); };
-    const next = (label, fn, ok = true, ic = 'next') => button({ x: x + 16, y: y + h - 84, w: w - 32, h: 70, icon: ic, label, active: true, glow: ok, disabled: !ok, fn });
-    const bx = x + 20, bw = w - 40, by = y + 104;
+    const next = (label, fn, ok = true, ic = 'next') => button(side ? { x: x + w - 176, y: y + 98, w: 160, h: h - 114, icon: ic, label, small: true, active: true, glow: ok, disabled: !ok, fn } : { x: x + 16, y: y + h - 84, w: w - 32, h: 70, icon: ic, label, active: true, glow: ok, disabled: !ok, fn });
+    const bx = x + 20, bw = side ? w - 216 : w - 40, by = y + 104;
     const p = K.plane;
     if (K.step === 0) {
       who('sound', 'Mission Control', 'Dad');
       wrap(CONFIG.briefings.kit.text, bx, by + 14, bw, 19, C.white);
       if (CONFIG.briefings.kit.audio) button({ x: bx, y: by + 150, w: 160, h: 60, icon: 'play', label: 'Listen', color: C.sun, fn: () => voice(CONFIG.briefings.kit.audio) });
-      panel(bx, y + h - 164, bw, 64, C.blue, 16); icon('box', bx + 32, y + h - 132, 30, C.sun); fit(p.name, bx + 56 + (bw - 70) / 2, y + h - 132, bw - 76, 20, C.white);
+      const ny = side ? y + h - 72 : y + h - 164; panel(bx, ny, bw, 60, C.blue, 16); icon('box', bx + 32, ny + 30, 30, C.sun); fit(p.name, bx + 56 + (bw - 70) / 2, ny + 30, bw - 76, 20, C.white);
       next('Start', () => { K.step = 1; });
     } else if (K.step === 1) {
       who('book', 'Leo', 'Chief Engineer');
       const used = wrap(`Open the kit booklet. Find "${p.name}". Read every step out loud. Lead the build.`, bx, by + 14, bw, 19, C.white);
-      fit('READ. BUILD. INSPECT. IMPROVE.', W / 2, by + 34 + used, bw, 16, C.sun, 'center', 800);
+      fit('READ. BUILD. INSPECT. IMPROVE.', bx + bw / 2, by + 34 + used, bw, 16, C.sun, 'center', 800);
       if (p.video) button({ x: bx, y: by + 60 + used, w: bw, h: 60, icon: 'play', label: 'Watch Dad build it', color: C.sun, fn: () => playVideo(p.video) });
       next('We built it', () => { K.step = 2; }, true, 'wrench');
     } else if (K.step === 2) {
       who('wrench', 'Leo', 'The Good Eye');
       ['Both wings match.', 'The nose is tight.', 'The folds are sharp.'].forEach((label, i) => {
-        button({ x: bx, y: by + i * 72, w: bw, h: 62, icon: K.checks[i] ? 'check' : 'dot', label, active: !!K.checks[i], fn: () => { K.checks[i] = K.checks[i] ? 0 : 1; } });
+        button({ x: bx, y: by + i * (side ? 61 : 72) - (side ? 6 : 0), w: bw, h: side ? 56 : 62, icon: K.checks[i] ? 'check' : 'dot', label, active: !!K.checks[i], fn: () => { K.checks[i] = K.checks[i] ? 0 : 1; } });
       });
       next('Inspected', () => { K.step = 3; }, K.checks.every(Boolean));
     } else if (K.step === 3) {
       who('crayon', 'Maverick', 'Chief Designer');
-      const used = wrap('Decorate the real plane. Then give it a name.', bx, by + 14, bw, 19, C.white);
-      panel(bx, by + 30 + used, bw, 62, C.blue, 16); fit(K.name, W / 2, by + 61 + used, bw - 20, 24, C.sun);
-      button({ x: bx, y: by + 104 + used, w: bw / 2 - 6, h: 64, icon: 'dice', label: 'New name', fn: () => { K.name = rollName(); } });
-      button({ x: bx + bw / 2 + 6, y: by + 104 + used, w: bw / 2 - 6, h: 64, icon: 'pencil', label: 'Write it', fn: () => { K.name = askName(K.name); } });
+      const used = wrap('Decorate the real plane. Then give it a name.', bx, by + 6, bw, side ? 17 : 19, C.white) - (side ? 22 : 0);
+      panel(bx, by + 30 + used, bw, 58, C.blue, 16); fit(K.name, bx + bw / 2, by + 59 + used, bw - 20, 24, C.sun);
+      button({ x: bx, y: by + 98 + used, w: bw / 2 - 6, h: 64, icon: 'dice', label: 'New name', fn: () => { K.name = rollName(); } });
+      button({ x: bx + bw / 2 + 6, y: by + 98 + used, w: bw / 2 - 6, h: 64, icon: 'pencil', label: 'Write it', fn: () => { K.name = askName(K.name); } });
       next('Ready to test', () => { K.step = 4; });
     } else if (K.step === 4) {
       who('plane', 'Maverick', 'Test Pilot  ·  Throw ' + (K.throws.length + 1) + ' of 3');
       if (!K.report) {
-        fit('Throw it. How did it fly?', W / 2, by + 10, bw, 19, C.white);
-        const cells = grid(4, bx, by + 34, bw, Math.max(130, h - 240), 2, 8, 120);
+        fit('Throw it. How did it fly?', bx + bw / 2, by + 10, bw, 19, C.white);
+        const cells = side ? grid(4, bx, by + 30, w - 40, h - 144, 4, 8, 150) : grid(4, bx, by + 34, bw, Math.max(130, h - 240), 2, 8, 120);
         REPORTS.forEach((r, i) => { const b = cells[i]; panel(b.x, b.y, b.w, b.h, C.blue, 16); arc(r.id, b.x + b.w / 2, b.y + b.h * 0.4, Math.min(34, b.h * 0.3)); fit(r.label, b.x + b.w / 2, b.y + b.h - 18, b.w - 10, 17, C.white); U.hits.push({ ...b, fn: () => { K.report = r; K.steps = 0; } }); });
       } else {
-        fit('Leo: count the steps to the plane.', W / 2, by + 6, bw, 18, C.white);
-        button({ x: bx, y: by + 28, w: 76, h: 76, icon: 'minus', fn: () => { K.steps = Math.max(0, K.steps - 1); } });
-        panel(bx + 84, by + 28, bw - 252, 76, C.blue, 16); icon('foot', bx + 112, by + 66, 30, C.sun); fit(String(K.steps), bx + 84 + (bw - 252) / 2 + 14, by + 66, bw - 300, 34, C.white);
-        button({ x: bx + bw - 160, y: by + 28, w: 160, h: 76, icon: 'foot', label: 'Step', color: C.sun, fn: () => { K.steps++; sfx.star(K.steps); } });
-        panel(bx, by + 114, bw, Math.max(86, h - 318), 'rgba(34,66,93,0.9)', 16);
-        icon('book', bx + 26, by + 138, 26, C.sun); text('Leo reads:', bx + 46, by + 138, 16, C.sun);
-        wrap(K.report.hint, bx + 14, by + 168, bw - 28, 17, C.white);
+        fit('Leo: count the steps to the plane.', bx + bw / 2, by + 4, bw, 18, C.white);
+        const ch = side ? 58 : 76, cy = by + (side ? 20 : 28), hy = cy + ch + 8, hh = Math.max(side ? 84 : 86, side ? y + h - 10 - hy : h - 318);
+        button({ x: bx, y: cy, w: 76, h: ch, icon: 'minus', fn: () => { K.steps = Math.max(0, K.steps - 1); } });
+        panel(bx + 84, cy, bw - 252, ch, C.blue, 16); icon('foot', bx + 112, cy + ch / 2, 30, C.sun); fit(String(K.steps), bx + 84 + (bw - 252) / 2 + 14, cy + ch / 2, bw - 300, 34, C.white);
+        button({ x: bx + bw - 160, y: cy, w: 160, h: ch, icon: 'foot', label: 'Step', color: C.sun, fn: () => { K.steps++; sfx.star(K.steps); } });
+        panel(bx, hy, bw, hh, 'rgba(34,66,93,0.9)', 16);
+        icon('book', bx + 26, hy + 20, 24, C.sun); text('Leo reads:', bx + 46, hy + 20, 16, C.sun);
+        wrap(K.report.hint, bx + 14, hy + 46, bw - 28, 17, C.white, 'left', 1.22);
         next(K.throws.length < 2 ? 'Next throw' : 'Log it', () => { K.throws.push({ r: K.report.id, steps: K.steps }); K.report = null; if (K.throws.length >= 3) K.step = 5; }, K.steps > 0);
       }
     } else {
       who('hangar', K.name, 'Ready for Our Fleet');
       const best = Math.max(0, ...K.throws.map(t => t.steps));
-      icon('wings', W / 2, by + 44 + pulse(2) * 4, 76, C.sun);
-      fit(p.name + '  ·  ' + today(), W / 2, by + 110, bw, 18, C.white);
-      fit('Best throw: ' + best + ' steps', W / 2, by + 140, bw, 18, C.mint);
+      icon('wings', bx + bw / 2, by + 44 + pulse(2) * 4, 76, C.sun);
+      fit(p.name + '  ·  ' + today(), bx + bw / 2, by + 110, bw, 18, C.white);
+      fit('Best throw: ' + best + ' steps', bx + bw / 2, by + 140, bw, 18, C.mint);
       next('Add to Our Fleet', () => {
         const twin = newDesign(['dart', 'glider', 'dart', 'glider', 'dart'][CONFIG.kitPlanes.indexOf(p)] || 'dart', { name: K.name, real: p.id, starter: true });
         S.builds.unshift({ id: uid(), kit: p.id, kitName: p.name, name: K.name, date: today(), steps: best, twin: twin.id });
@@ -191,7 +194,7 @@ export const mission = {
 // ---------- Our Fleet: both boys' aircraft, paper and digital, side by side ----------
 const FL = { page: 0, pick: null, sure: false };
 export const fleet = {
-  enter() { FL.page = 0; FL.pick = null; FL.sure = false; },
+  enter() { FL.page = 0; FL.pick = null; FL.sure = false; FL.leo = leo(); FL.extra = othersFleet(); },
   key(down, code) { if (down && code === 'Escape') (FL.pick ? (FL.pick = null) : go('home')); },
   draw() {
     const { W, H } = U, c = U.ctx; backdrop(0.6);
@@ -203,7 +206,7 @@ export const fleet = {
     icon('wings', 46, 105, 36, have('crew') ? C.sun : '#4a5878'); fit('Crew Wings', 74 + 55, 105, 110, 16, have('crew') ? C.white : '#7d8fb0', 'center', 700);
     icon('heart', W / 2 + 26, 105, 30, have('rainbow') ? '#ff6ad5' : '#4a5878'); fit('Rainbow Wings', W / 2 + 50 + 62, 105, 124, 16, have('rainbow') ? C.white : '#7d8fb0', 'center', 700);
     // cards: Leo's aircraft, then real builds, then Maverick's designs, then a new-plane card
-    const L = leo(), extra = othersFleet();
+    const L = FL.leo, extra = FL.extra || [];
     const cards = [];
     if (extra.length) extra.forEach(e => cards.push({ type: 'other', e })); else cards.push({ type: 'other', e: { kind: 'drone', owner: 'Leo', name: 'V666 Drone', source: 'digital' } });
     S.builds.forEach(b => cards.push({ type: 'build', b }));
@@ -219,7 +222,7 @@ export const fleet = {
       const lineA = b.y + b.h - 40, lineB = b.y + b.h - 18;
       if (cd.type === 'other') {
         cd.e.kind === 'drone' ? icon('drone', cx, cy, sz * 0.6, C.mint) : icon('plane', cx, cy, sz * 0.5, C.mint);
-        fit(cd.e.name || 'Aircraft', cx, lineA, b.w - 12, 17, C.white); fit((cd.e.owner || 'Leo') + (L && L.rescue ? '  ·  Rescue pilot' : ''), cx, lineB, b.w - 12, 16, C.mint, 'center', 600);
+        fit(cd.e.name || 'Aircraft', cx, lineA, b.w - 12, 17, C.white); fit((cd.e.owner || 'Leo') + (L && L.rescue && (cd.e.owner || 'Leo') === 'Leo' ? '  ·  Rescue pilot' : ''), cx, lineB, b.w - 12, 16, C.mint, 'center', 600);
       } else if (cd.type === 'build') {
         const tw = S.designs.find(d => d.id === cd.b.twin); if (tw) drawPlane(c, tw, cx, cy, sz, 0.12, Math.sin(U.t + i) * 0.15);
         panel(b.x + 8, b.y + 8, 62, 26, C.sun, 13); fit('REAL', b.x + 39, b.y + 21, 54, 16, C.ink);
@@ -252,9 +255,14 @@ export const fleet = {
     fit(cd.type === 'build' ? cd.b.name : d.name, cx, y + h * 0.56, w - 30, 24, C.white);
     fit(cd.type === 'build' ? `Real plane  ·  ${cd.b.kitName}  ·  ${cd.b.date}  ·  ${cd.b.steps} steps` : 'Painted by Maverick  ·  ' + d.created, cx, y + h * 0.56 + 30, w - 30, 16, C.sun, 'center', 600);
     if (!d) return;
+    if (FL.sure) {       // the confirm sits away from the first tap: red bin on one side, way out on the other
+      button({ x: x + 16, y: by, w: bwid, h: 68, icon: 'back', label: 'Keep', active: true, fn: () => { FL.sure = false; } });
+      button({ x: x + 28 + bwid, y: by, w: bwid, h: 68, icon: 'trash', color: C.red, fn: () => { removeDesign(d.id); FL.pick = null; FL.extra = othersFleet(); } });
+      return;
+    }
     button({ x: x + 16, y: by, w: bwid, h: 68, icon: 'plane', label: 'Fly', active: true, fn: () => { S.current = d.id; save(); go('fly', { site: 0 }); } });
     button({ x: x + 28 + bwid, y: by, w: bwid, h: 68, icon: 'brush', label: 'Paint', fn: () => { S.current = d.id; save(); go('studio'); } });
-    if (cd.type === 'design' && S.designs.filter(q => !q.real).length > 1) button({ x: x + 8, y: y + 8, w: FL.sure ? 150 : 56, h: 56, icon: 'trash', label: FL.sure ? 'Sure?' : null, color: FL.sure ? C.red : C.blue, fn: () => { if (FL.sure) { removeDesign(d.id); FL.pick = null; } else FL.sure = true; } });
+    if (cd.type === 'design' && S.designs.filter(q => !q.real).length > 1) button({ x: x + 8, y: y + 8, w: 56, h: 56, icon: 'trash', fn: () => { FL.sure = true; } });
   },
 };
 export { app, sheet, keep, touch };
