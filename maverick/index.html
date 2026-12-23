@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b1730">
 <title>Flight Club</title>
+<script>if (window.top === window.self) location.replace('../?go=maverick/' + encodeURIComponent(location.hash));</script>
 <style>
-html, body { margin: 0; height: 100%; background: #0b1730; overflow: hidden; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; height: 100dvh; background: #0b1730; overflow: hidden; overscroll-behavior: none; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font-family: system-ui, sans-serif; }
 #game { display: block; position: fixed; inset: 0; touch-action: none; }
 #video { position: fixed; inset: 0; background: #060b24; display: flex; align-items: center; justify-content: center; z-index: 5; }
@@ -19,7 +20,8 @@ noscript { color: #f6fbff; display: block; padding: 24px; font-size: 18px; }
 <body>
 <canvas id="game" aria-label="Flight Club, Paper Plane Division. A painting and flying game."></canvas>
 <div id="video" hidden><video controls playsinline preload="none"></video><button id="video-close" aria-label="Close the video">&#x2715;</button></div>
-<noscript>This game needs JavaScript. <a href="../" style="color:#6ff3cd">Back to Flight Club</a></noscript>
-<script type="module" src="game.min.js?v=179E491D40"></script>
+<noscript>This game needs JavaScript. <a href="../hub.html" style="color:#6ff3cd">Back to Flight Club</a></noscript>
+<script src="../send.js?v=CA8EB30FDF" data-pilot="maverick"></script>
+<script type="module" src="game.min.js?v=DFB3F911C3"></script>
 </body>
 </html>
