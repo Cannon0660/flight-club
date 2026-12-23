@@ -25,7 +25,8 @@ export const home = {
   enter() { if (!S.seen.welcome) { S.seen.welcome = 1; save(); celebrate({ icon: 'plane', title: 'Chief Designer. Test Pilot.', sub: CONFIG.briefings.welcome.text, audio: CONFIG.briefings.welcome.audio, from: 'Mission Control', quiet: true }); } },
   key(down, code) { if (down && code === 'Escape') hub(); },
   draw() {
-    const { W, H } = U; backdrop(0.3);
+    const { W, H } = U;
+    if (ART.card.ok) { cover(U.ctx, ART.card, W, H, 0.55); U.ctx.fillStyle = 'rgba(6,12,34,0.34)'; U.ctx.fillRect(0, 0, W, H); } else backdrop(0.3);
     const wide = W > H * 1.15, d = design();
     const headH = wide ? 96 : 150;
     fit('PAPER PLANE DIVISION', W / 2, 30, W - 150, wide ? 26 : 24, C.white);

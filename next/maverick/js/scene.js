@@ -11,9 +11,10 @@ export const RAINBOW = LANTERNS.map(l => l.color);
 
 // cam: { x, y, s } — world point at the screen centre-left and pixels per metre.
 export function view(W, H, fx, fy) {
-  const s = Math.max(7.5, Math.min(W / 46, H / 30));
+  const tall = H > W;                // a phone held upright: zoom in and lift the snow line clear of the buttons
+  const s = Math.max(7.5, Math.min(W / (tall ? 30 : 46), H / 30));
   const visH = H / s;
-  const y = Math.max(visH * 0.36, Math.min(fy, 70));
+  const y = Math.max(visH * (tall ? 0.2 : 0.36), Math.min(fy, 70));
   return { s, x: fx - (W * 0.34) / s, y, W, H, top: y + visH * 0.56 };
 }
 export const sx = (cam, x) => (x - cam.x) * cam.s;
