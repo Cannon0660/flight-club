@@ -83,7 +83,7 @@ main{gap:8px}
 .world{padding:4px 10px;row-gap:4px}
 }
 /* Art slots. Rivet delivers these files; until then each slot shows an empty framed plate. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(5,12,30,.35),rgba(5,12,30,.55)),url(art/hub_background.webp) center/cover no-repeat}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(5,12,30,.12),rgba(5,12,30,.3)),url(art/hub_background.webp) center/cover no-repeat}
 .place{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:6px}
 .pcard{display:block;width:100%;height:clamp(44px,15vh,190px);border-radius:12px;border:2px solid rgba(255,210,122,.55);background-color:#0b1c3d;background-position:center;background-size:cover;background-repeat:no-repeat}
 #place-rescue .pcard{background-image:url(art/island_rescue_card.webp)}
@@ -112,11 +112,11 @@ body{height:100vh;height:100dvh;min-height:0;gap:6px;padding:6px 14px}
 h1{font-size:28px}
 main{min-height:0;gap:6px}
 .doors{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
-.door{min-height:0;padding:6px;border-radius:18px}
+.door{background:rgba(7,18,38,.62);min-height:0;padding:6px;border-radius:18px}
 .frame{min-height:0}
 .name{font-size:clamp(24px,8vh,34px)}
-.division{font-size:17px;line-height:1.1}
-.words{font-size:16px;line-height:1.1}
+.division{font-size:18px;line-height:1.1}
+.words{font-size:18px;line-height:1.1}
 .places{flex:none}
 .place{flex-direction:row;gap:10px;min-height:56px;padding:4px 8px}
 .pcard{flex:0 0 34%;height:46px}
