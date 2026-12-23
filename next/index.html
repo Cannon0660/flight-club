@@ -86,6 +86,16 @@ body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
 .door,.fleet-btn{transition:transform .12s ease,background-color .12s ease,border-color .12s ease}
 @keyframes twinkle{from{opacity:.2}to{opacity:.7}}
 }
+/* Art slots. Rivet delivers these files; until then each slot shows an empty framed plate. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(art/hub_background.png) center/cover no-repeat}
+.place{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:6px}
+.pcard{display:block;width:100%;height:clamp(40px,11vh,150px);border-radius:12px;border:2px solid rgba(255,210,122,.55);background-color:#0b1c3d;background-position:center;background-size:cover;background-repeat:no-repeat}
+#place-rescue .pcard{background-image:url(art/island_rescue_card.png)}
+#place-valley .pcard{background-image:url(art/rainbow_valley_card.png)}
+.place[data-state="locked"] .pcard{filter:saturate(.35) brightness(.6)}
+.plabel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px}
+.world{background:linear-gradient(rgba(7,18,38,.72),rgba(7,18,38,.72)),url(art/our_fleet_hangar.png) center/cover no-repeat}
+@media (max-height:480px){.pcard{height:clamp(28px,9vh,60px)}}
 </style>
 </head>
 <body>
@@ -119,12 +129,14 @@ body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
 
 <div class="places">
 <p class="place" id="place-rescue" data-state="locked">
-<span class="pname">Island Rescue</span>
-<span class="pstate"><svg class="i-lock" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="i-open" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><span id="state-rescue">Locked</span></span>
+<span class="pcard" aria-hidden="true"></span>
+<span class="plabel"><span class="pname">Island Rescue</span>
+<span class="pstate"><svg class="i-lock" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="i-open" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><span id="state-rescue">Locked</span></span></span>
 </p>
 <p class="place" id="place-valley" data-state="locked">
-<span class="pname">Rainbow Valley</span>
-<span class="pstate"><svg class="i-lock" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="i-open" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><span id="state-valley">Locked</span></span>
+<span class="pcard" aria-hidden="true"></span>
+<span class="plabel"><span class="pname">Rainbow Valley</span>
+<span class="pstate"><svg class="i-lock" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="i-open" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><span id="state-valley">Locked</span></span></span>
 </p>
 </div>
 </main>
