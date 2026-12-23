@@ -3,159 +3,70 @@
 <head>
 <meta charset="utf-8">
 <title>Flight Club</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#071226">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071226'/%3E%3Cpath d='M9 31 55 11 37 55 30 37z' fill='%23ffd27a'/%3E%3C/svg%3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flight Club">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<script>
+// The page that holds the games. A game that goes back to this address gets the doors, not a second holder.
+if (window.top !== window.self) { document.documentElement.hidden = true; location.replace('hub.html' + location.hash); }
+</script>
 <style>
-*,*::before,*::after{box-sizing:border-box}
+*{box-sizing:border-box}
 [hidden]{display:none!important}
-html{min-height:100%;background:#071226 linear-gradient(180deg,#040b1c 0%,#0a1a3a 55%,#12295a 100%) fixed;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:10px;padding:12px;color:#f4f7ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.25}
-body::before,body::after{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;background-repeat:repeat}
-body::before{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#ffffff,transparent 60%),radial-gradient(1px 1px at 90px 120px,#dbe6ff,transparent 60%),radial-gradient(1.5px 1.5px at 160px 60px,#ffe9b8,transparent 60%),radial-gradient(1px 1px at 210px 170px,#ffffff,transparent 60%),radial-gradient(1px 1px at 130px 210px,#dbe6ff,transparent 60%);background-size:240px 240px;opacity:.7}
-body::after{background-image:radial-gradient(2px 2px at 60px 80px,#ffffff,transparent 60%),radial-gradient(1.5px 1.5px at 250px 40px,#ffe9b8,transparent 60%),radial-gradient(2px 2px at 300px 230px,#ffffff,transparent 60%),radial-gradient(1.5px 1.5px at 140px 300px,#dbe6ff,transparent 60%);background-size:360px 360px;opacity:.55}
-.top,main,.world{width:100%;max-width:1100px;align-self:center}
-.top{text-align:center}
-h1{margin:0;font-size:clamp(34px,11vw,68px);font-weight:900;line-height:1;letter-spacing:.06em;color:#ffd27a;text-shadow:0 2px 0 #7a4b00,0 0 18px rgba(255,200,87,.35)}
-.tag{display:grid;justify-items:center;align-items:center;min-height:36px;margin-top:4px}
-.sub,.msg{grid-area:1/1;margin:0}
-.sub{font-size:clamp(16px,4.4vw,22px);font-weight:700;letter-spacing:.12em;color:#f4f7ff}
-.msg{padding:4px 12px;border-radius:999px;background:#ffc857;color:#0a1630;font-size:clamp(16px,4.6vw,18px);font-weight:800}
-.msg:empty{visibility:hidden;padding:0}
-.top.has-msg .sub{visibility:hidden}
-main{flex:1 1 auto;display:flex;flex-direction:column;gap:10px}
-.doors{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.places{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.door{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;min-width:0;min-height:56px;padding:8px;border-radius:22px;border:2px solid rgba(255,210,122,.6);background:rgba(255,255,255,.07);color:#f4f7ff;text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
-.door:hover{border-color:#ffd27a;background:rgba(255,255,255,.11)}
-.frame{position:relative;display:block;flex:1 1 auto;min-height:130px;max-height:min(64vw,760px);overflow:hidden;border:3px solid #ffd27a;border-radius:50% 50% 12px 12px/28% 28% 12px 12px;background:#0b1c3d;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.frame img{position:absolute;top:0;left:0;width:100%;height:100%;display:block;object-fit:cover}
-.leo .frame img{object-position:74% 22%}
-.mav .frame img{object-position:48% 40%}
-.dtext{display:block;min-width:0}
-.name{display:block;font-size:clamp(26px,7.5vw,44px);font-weight:900;line-height:1.1;color:#ffffff;overflow-wrap:anywhere}
-.division{display:block;margin-top:2px;font-size:18px;font-weight:800;color:#ffd27a}
-.words{display:block;margin-top:2px;font-size:18px;font-weight:600;color:#e3eafc}
-.place{color:inherit;cursor:pointer;text-decoration:none;margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;min-height:56px;padding:6px 8px;border-radius:16px;border:2px dashed rgba(201,212,238,.7);background:rgba(4,11,28,.55);text-align:center}
-.pname{font-size:18px;font-weight:800;color:#ffffff}
-.pstate{display:inline-flex;align-items:center;gap:6px;font-size:18px;font-weight:700;color:#c9d4ee}
-.pstate svg{width:28px;height:28px;flex:none}
-.place[data-state="locked"] .i-open,.place[data-state="open"] .i-lock{display:none}
-.place[data-state="open"]{border-style:solid;border-color:#ffd27a}
-.place[data-state="open"] .pstate{color:#ffd27a}
-.world{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:8px 10px;border-radius:18px;border:2px solid rgba(201,212,238,.35);background:rgba(255,255,255,.07)}
-.wlabel{flex:1 0 100%;margin:0;text-align:center;font-size:18px;font-weight:800;letter-spacing:.04em;color:#f4f7ff}
-.fleet-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:56px;min-height:56px;padding:8px 18px;border-radius:999px;border:2px solid #fff1cf;white-space:nowrap;background:#ffc857;color:#0a1630;font-size:22px;font-weight:900;text-decoration:none;box-shadow:0 4px 0 #8a5a00;-webkit-tap-highlight-color:transparent}
-.fleet-btn:hover{background:#ffd27a}
-.badge{padding:3px 10px;border-radius:999px;background:#0a1630;color:#ffd27a;font-size:18px;font-weight:700;white-space:nowrap}
-.hangar{display:inline-flex;align-items:center;gap:2px;color:#ffd27a}
-.hangar svg{width:22px;height:22px;flex:none}
-.crew{display:inline-flex;align-items:center;gap:6px;font-size:18px;font-weight:700;color:#ffd27a}
-.crew svg{width:22px;height:22px;flex:none}
-a:focus-visible{outline:4px solid #ffffff;outline-offset:3px}
-.door:active,.fleet-btn:active{transform:scale(.98)}
-.sprite{position:absolute;width:0;height:0;overflow:hidden}
-@media (min-width:360px){
-.msg{white-space:nowrap}
-}
-@media (max-width:399px){
-.world{column-gap:10px}
-.hangar svg{width:20px;height:20px}
-.hangar svg:nth-child(n+6){display:none}
-}
-@media (max-width:340px){
-.fleet-btn{padding:8px 10px}
-}
-@media (orientation:landscape) and (max-height:520px){
-body{gap:8px;padding:8px 12px}
-.top{display:flex;align-items:center;justify-content:center;gap:18px}
-h1{font-size:30px}
-.tag{margin-top:0}
-.sub{font-size:16px}
-main{gap:8px}
-.door{flex-direction:row;align-items:stretch;gap:12px;text-align:left}
-.frame{flex:0 0 44%;min-height:120px;max-height:none}
-.dtext{flex:1 1 0;align-self:center}
-.name{font-size:clamp(24px,4vw,34px)}
-.wlabel{flex:0 1 auto}
-.world{padding:4px 10px;row-gap:4px}
-}
-/* Art slots. Rivet delivers these files; until then each slot shows an empty framed plate. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(5,12,30,.35),rgba(5,12,30,.55)),url(art/hub_background.webp) center/cover no-repeat}
-.place{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:6px}
-.pcard{display:block;width:100%;height:clamp(44px,15vh,190px);border-radius:12px;border:2px solid rgba(255,210,122,.55);background-color:#0b1c3d;background-position:center;background-size:cover;background-repeat:no-repeat}
-#place-rescue .pcard{background-image:url(art/island_rescue_card.webp)}
-#place-valley .pcard{background-image:url(art/rainbow_valley_card.webp)}
-.place[data-state="locked"] .pcard{filter:saturate(.55) brightness(.72)}
-.plabel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px}
-.world{background:linear-gradient(rgba(7,18,38,.45),rgba(7,18,38,.45)),url(art/our_fleet_hangar.webp) center/cover no-repeat}
-@media (max-height:480px){.pcard{height:clamp(28px,9vh,60px)}}
-@media (min-width:900px) and (min-height:650px){
-  body{height:100vh;height:100dvh;min-height:650px}
-  .doors{grid-template-rows:minmax(0,1fr);min-height:246px;flex:1 1 0}
-  main{min-height:0}
-  .places,.world,.top{flex:none}
-  .frame{min-height:110px}
-}
-html{overflow-y:auto}
-@media (prefers-reduced-motion:no-preference){
-body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
-.door,.fleet-btn{transition:transform .12s ease,background-color .12s ease,border-color .12s ease}
-@keyframes twinkle{from{opacity:.2}to{opacity:.7}}
-}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#071226;color:#f4f7ff;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#071226}
+#game{position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;background:#071226}
+#gate,#add{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#gate{z-index:3;background:linear-gradient(rgba(5,12,30,.3),rgba(5,12,30,.55)),#071226 url(art/hub_background.webp) center/cover no-repeat}
+#gate svg{width:min(92vw,62vh);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+#phone{transform-origin:150px 150px;animation:turn 3.2s ease-in-out infinite}
+@keyframes turn{0%,18%{transform:rotate(0)}55%,88%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#phone{animation:none;transform:rotate(-55deg)}}
+#add{z-index:2;padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(4,11,28,.82)}
+.card{width:100%;max-width:780px;max-height:100%;overflow:auto;padding:14px 18px;border-radius:24px;border:3px solid #ffd27a;background:#0b1c3d}
+.card h2{margin:0 0 10px;text-align:center;font-size:24px;line-height:1.15;color:#ffd27a}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.08);text-align:center;font-size:17px;font-weight:700;line-height:1.2}
+.steps svg,.steps img{width:58px;height:58px}
+.steps img{border-radius:14px}
+.steps small{font-size:16px;font-weight:600;color:#c9d4ee}
+.note{margin:10px 0;text-align:center;font-size:16px;color:#e3eafc}
+.card button{display:block;width:100%;min-height:58px;border:0;border-radius:18px;background:#ffc857;color:#0a1630;font-family:inherit;font-size:24px;font-weight:900}
+noscript{display:block;padding:24px;font-size:18px}
 </style>
 </head>
 <body>
-<svg class="sprite" aria-hidden="true" focusable="false">
-<symbol id="i-lock" viewBox="0 0 24 24"><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></symbol>
-<symbol id="i-open" viewBox="0 0 24 24"><path d="M7.5 10V8a4.5 4.5 0 0 1 9 0" transform="rotate(-35 7.5 10)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></symbol>
-<symbol id="i-drone" viewBox="0 0 24 24"><path d="M7.6 7.6 10 10M16.4 7.6 14 10M7.6 16.4 10 14M16.4 16.4 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.5" cy="5.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.5" cy="5.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="5.5" cy="18.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.5" cy="18.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="8.5" y="8.5" width="7" height="7" rx="2" fill="currentColor"/></symbol>
-<symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 11.5 22 3l-7.5 18-3.2-7.2z" fill="currentColor"/></symbol>
-<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6z" fill="currentColor"/></symbol>
+<div id="stage">
+<iframe id="game" title="Flight Club" allow="fullscreen; autoplay; gamepad" allowfullscreen hidden></iframe>
+
+<div id="add" hidden role="dialog" aria-modal="true" aria-labelledby="add-title">
+<div class="card">
+<h2 id="add-title">Grown-up: put Flight Club on this phone</h2>
+<ol class="steps">
+<li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 19h-4v23h24V19h-4" fill="none" stroke="#6bb8ff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 30V5M16 13l8-8 8 8" fill="none" stroke="#6bb8ff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></svg>Tap Share<small>No Share button? Tap &#8226;&#8226;&#8226; first.</small></li>
+<li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="9" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M24 15v18M15 24h18" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>Add to Home Screen<small>Scroll down to find it. Then tap Add.</small></li>
+<li><img src="icons/icon-180.png" alt="">Open the new icon<small>The game fills the whole screen.</small></li>
+</ol>
+<p class="note">Start with the icon. The icon keeps its own stars and planes.</p>
+<button id="add-close" type="button">Play here now</button>
+</div>
+</div>
+
+<div id="gate" hidden role="img" aria-label="Turn the phone sideways">
+<svg viewBox="0 0 300 300" aria-hidden="true">
+<g fill="none" stroke="#ffd27a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M112 22A134 134 0 0 0 22 112"/><path d="M8 84l13 30 28-17"/></g>
+<g id="phone"><rect x="92" y="42" width="116" height="216" rx="22" fill="#0a1630" stroke="#f4f7ff" stroke-width="9"/><rect x="104" y="56" width="92" height="188" rx="11" fill="#3fa7e8"/><path d="M104 196q46-34 92 0v37a11 11 0 0 1-11 11h-70a11 11 0 0 1-11-11z" fill="#4fc069"/><path d="M118 142l62-36-22 66-14-22z" fill="#fff"/><path d="M144 150l36-44-22 66z" fill="#ff5a4d"/></g>
 </svg>
-
-<header class="top" id="top">
-<h1>FLIGHT CLUB</h1>
-<div class="tag">
-<p class="sub">TRAIN. EXPLORE. CREATE.</p>
-<p class="msg" id="msg" role="status" aria-live="polite"></p>
 </div>
-</header>
-
-<main>
-<div class="doors">
-<a class="door leo" id="door-leo" href="./leo/" aria-label="Leo. Drone Training Division. Learn flight controls.">
-<span class="frame"><picture><source srcset="art/leo-door.webp" type="image/webp"><img src="art/leo-door.jpg" width="1000" height="713" alt="A drone lowers a red gift over a snowy cabin at night." decoding="async"></picture></span>
-<span class="dtext"><span class="name" id="name-leo">Leo</span> <span class="division">Drone Training Division</span> <span class="words">Learn flight controls.</span></span>
-</a>
-<a class="door mav" id="door-mav" href="./maverick/" aria-label="Maverick. Paper Plane Division. Design and fly aircraft.">
-<span class="frame"><picture><source srcset="art/mav-door.webp" type="image/webp"><img src="art/mav-door.jpg" width="1000" height="679" alt="A painted paper plane with a rainbow trail flies past the moon." decoding="async"></picture></span>
-<span class="dtext"><span class="name" id="name-mav">Maverick</span> <span class="division">Paper Plane Division</span> <span class="words">Design and fly aircraft.</span></span>
-</a>
 </div>
-
-<div class="places">
-<a class="place" href="./leo/#rescue" id="place-rescue" data-state="locked">
-<span class="pcard" aria-hidden="true"></span>
-<span class="plabel"><span class="pname">Island Rescue</span>
-<span class="pstate"><svg class="i-lock" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="i-open" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><span id="state-rescue">Locked</span></span></span>
-</a>
-<a class="place" href="./maverick/#valley" id="place-valley" data-state="locked">
-<span class="pcard" aria-hidden="true"></span>
-<span class="plabel"><span class="pname">Rainbow Valley</span>
-<span class="pstate"><svg class="i-lock" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="i-open" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><span id="state-valley">Locked</span></span></span>
-</a>
-</div>
-</main>
-
-<footer class="world">
-<p class="wlabel">Shared Adventure World</p>
-<a class="fleet-btn" id="fleet-btn" href="./fleet/">Our Fleet<span class="badge" id="fleet-badge" hidden>Coming soon</span></a>
-<span class="hangar" id="hangar" role="img" aria-label="Aircraft in our fleet" hidden></span>
-<span class="crew" id="crew" hidden><svg aria-hidden="true" focusable="false"><use href="#i-star"/></svg>Crew mission done</span>
-</footer>
-
-<script src="hub.js?v=FD24C9AC80" defer></script>
+<noscript>This game needs JavaScript.</noscript>
+<script src="shell.js?v=35EE28F57C"></script>
 </body>
 </html>

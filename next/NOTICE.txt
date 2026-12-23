@@ -1,0 +1,15 @@
+Flight Club
+
+Copyright (c) 2026 Cannon0660. All rights reserved.
+
+The game design, game code, text and pictures in this build belong to the
+copyright holder. No licence is given to copy, change, sell or share them,
+other than what the GitHub Terms of Service allow for public repositories.
+
+The game runs on Godot Engine, which is free software under the MIT licence.
+The licence notices for Godot Engine and the third-party components inside it
+are in licenses.txt.
+
+"V666" is a product name used only to say which toy drone the simulator copies.
+This game is not made or approved by the maker of that drone. It is a simulator
+only. It does not qualify anyone to fly a real aircraft.
