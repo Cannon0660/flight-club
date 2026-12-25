@@ -13,3 +13,5 @@ are in licenses.txt.
 "V666" is a product name used only to say which toy drone the simulator copies.
 This game is not made or approved by the maker of that drone. It is a simulator
 only. It does not qualify anyone to fly a real aircraft.
+
+Ceiling test sound: the narrator voice is the Piper model "LJ Speech" (public domain recordings). Music, effects and textures are made by tools/ceiling_sound.py and tools/ceiling_art.py.
