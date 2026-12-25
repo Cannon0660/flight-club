@@ -32,7 +32,8 @@ main{flex:1 1 auto;display:flex;flex-direction:column;gap:10px}
 .door:hover{border-color:#ffd27a;background:rgba(255,255,255,.11)}
 .frame{position:relative;display:block;flex:1 1 auto;min-height:130px;max-height:min(64vw,760px);overflow:hidden;border:3px solid #ffd27a;border-radius:50% 50% 12px 12px/28% 28% 12px 12px;background:#0b1c3d;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .frame img{position:absolute;top:0;left:0;width:100%;height:100%;display:block;object-fit:cover}
-.leo .frame img{object-position:74% 22%}
+.leo .frame img{object-position:46% 50%}
+.christmas .leo .frame img{object-position:74% 22%}
 .mav .frame img{object-position:48% 40%}
 .dtext{display:block;min-width:0}
 .name{display:block;font-size:clamp(26px,7.5vw,44px);font-weight:900;line-height:1.1;color:#ffffff;overflow-wrap:anywhere}
@@ -90,7 +91,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 #place-valley .pcard{background-image:url(art/rainbow_valley_card.webp)}
 .place[data-state="locked"] .pcard{filter:saturate(.55) brightness(.72)}
 .plabel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px}
-.world{background:linear-gradient(rgba(7,18,38,.45),rgba(7,18,38,.45)),url(art/our_fleet_hangar.webp) center/cover no-repeat}
+.world{background:linear-gradient(rgba(7,18,38,.45),rgba(7,18,38,.45)),url(art/our_fleet_hangar_plain.webp) center/cover no-repeat}
+.christmas .world{background-image:linear-gradient(rgba(7,18,38,.45),rgba(7,18,38,.45)),url(art/our_fleet_hangar.webp)}
 @media (max-height:480px){.pcard{height:clamp(28px,9vh,60px)}}
 @media (min-width:900px) and (min-height:650px){
   body{height:100vh;height:100dvh;min-height:650px}
@@ -180,7 +182,7 @@ body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
 <main>
 <div class="doors">
 <a class="door leo" id="door-leo" href="./leo/" aria-label="Leo. Drone Training Division. Learn flight controls.">
-<span class="frame"><picture><source srcset="art/leo-door.webp" type="image/webp"><img src="art/leo-door.jpg" width="1000" height="713" alt="A drone lowers a red gift over a snowy cabin at night." decoding="async"></picture></span>
+<span class="frame"><picture><source id="leo-webp" srcset="art/leo-door-plain.webp" type="image/webp"><img id="leo-art" src="art/leo-door-plain.jpg" width="634" height="436" alt="A drone flies over the mountains at night." decoding="async"></picture></span>
 <span class="dtext"><span class="name" id="name-leo">Leo</span> <span class="division">Drone Training Division</span> <span class="words">Learn flight controls.</span></span>
 </a>
 <button class="pilot-btn" id="pilot-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="4.2" fill="currentColor"/><path d="M2 21c0-5 3.4-7.6 8-7.6 1.5 0 2.9.3 4 .9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M18 14v7M14.5 17.5h7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span id="pilot-name">New Pilot</span><small id="pilot-sub"></small></button>
@@ -240,6 +242,17 @@ body::after{animation:twinkle 4.5s ease-in-out infinite alternate}
 <script src="store.js?v=50ED3A4332"></script>
 <script src="lock.js?v=77BFAC1E11"></script>
 <script src="day.js?v=5204A56B36"></script>
-<script src="hub.js?v=34B6420824" defer></script>
+<script>
+// The door and the hangar have two crops of the same approved pictures. The one with Christmas in it is for Christmas only.
+window.fcArt = function () {
+  var on = !!window.fcDay && fcDay.season() === "christmas", root = document.documentElement, name = on ? "art/leo-door" : "art/leo-door-plain", img = document.getElementById("leo-art");
+  root.className = root.className.replace(/ ?christmas/, "") + (on ? " christmas" : "");
+  if (img.getAttribute("src") === name + ".jpg") { return; }
+  document.getElementById("leo-webp").srcset = name + ".webp"; img.src = name + ".jpg";
+  img.alt = on ? "A drone lowers a red gift over a snowy cabin at night." : "A drone flies over the mountains at night.";
+};
+fcArt(); setInterval(fcArt, 20000);
+</script>
+<script src="hub.js?v=F5FE8854CD" defer></script>
 </body>
 </html>
