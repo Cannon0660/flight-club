@@ -8,17 +8,22 @@
 <meta name="theme-color" content="#071226">
 <style>
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;height:100dvh}
-body{background:#071226;color:#fff;font:600 16px/1.2 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;gap:8px;
+body{min-height:100vh;min-height:100dvh;background:#071226;color:#fff;font:600 16px/1.2 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;gap:8px;
 padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;position:sticky;top:0;background:#071226;z-index:1}
 h1{font-size:22px;color:#ffd27a}
 button{min-width:96px;height:56px;border:0;border-radius:18px;background:#ffc857;color:#102940;font-family:inherit;font-size:20px;font-weight:800}
-main{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-section{background:#12264a;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;min-width:0;min-height:0}
+main{flex:1 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+section{background:#12264a;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;min-width:0}
 h2{font-size:24px;line-height:1.1;color:#6ff3cd}
 .when{color:#c4d2ec}
-dl{flex:1 1 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;align-content:space-evenly}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px}
+h3{font-size:20px;color:#ffd27a;margin-top:12px;padding-top:10px;border-top:1px solid #2c4676}
+ol{list-style:none;padding:0}
+li{padding:7px 0;border-bottom:1px solid #1d3560;overflow-wrap:anywhere}
+li:last-child{border:0}
+time{display:block;color:#c4d2ec;font-size:15px}
+.more{width:100%;height:48px;margin-top:6px;font-size:17px;background:#22405f;color:#fff}
 dt{color:#c4d2ec;font-size:16px}
 dd{font-size:clamp(26px,8vmin,44px);font-weight:900;line-height:1.05;white-space:nowrap}
 dd small{font-size:16px;font-weight:700;color:#c4d2ec}
@@ -29,7 +34,7 @@ dd small{font-size:16px;font-weight:700;color:#c4d2ec}
 <header><h1>Flight Club, on this device</h1><button id="close" type="button">Close</button></header>
 <main><section id="leo"></section><section id="maverick"></section></main>
 <noscript>This page needs JavaScript.</noscript>
-<script src="../store.js?v=50ED3A4332"></script>
-<script src="dad.js?v=CDEEE75F8E"></script>
+<script src="../store.js?v=92F324C648"></script>
+<script src="dad.js?v=63ED591745"></script>
 </body>
 </html>
