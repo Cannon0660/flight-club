@@ -15,3 +15,5 @@ This game is not made or approved by the maker of that drone. It is a simulator
 only. It does not qualify anyone to fly a real aircraft.
 
 Ceiling test sound: the narrator voice is the Piper model "LJ Speech" (public domain recordings). Music, effects and textures are made by tools/ceiling_sound.py and tools/ceiling_art.py.
+
+"Hawk Lp Rigged" by Sherkiz (https://poly.pizza/m/RkN6MEbP6g), licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
